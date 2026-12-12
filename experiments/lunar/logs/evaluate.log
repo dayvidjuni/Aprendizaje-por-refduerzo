@@ -1,0 +1,25 @@
+corridas completas: ['ddqn_s0', 'ddqn_s1', 'ddqn_s2', 'ddqn_s3', 'ddqn_s4', 'dqn_s0', 'dqn_s1', 'dqn_s2', 'dqn_s3', 'dqn_s4']
+C:\Users\HP\Documents\7mo SEMESTRE\INTELIGENCIA ARTIFICIAL\2da Unidad\APRENDIZAJE POR REFUERZO\backend\rl_lab\lunar\evaluate.py:185: Pandas4Warning: Setting an item of incompatible dtype is deprecated and will raise an error in a future version of pandas. The existing dtype float64 cannot hold the value being set, so the result has dtype object. Cast the object to object before this operation to retain the current behavior.
+  rnd_s["algo"] = "aleatorio"
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\HP\Documents\7mo SEMESTRE\INTELIGENCIA ARTIFICIAL\2da Unidad\APRENDIZAJE POR REFUERZO\backend\rl_lab\lunar\evaluate.py", line 235, in <module>
+    main()
+  File "C:\Users\HP\Documents\7mo SEMESTRE\INTELIGENCIA ARTIFICIAL\2da Unidad\APRENDIZAJE POR REFUERZO\backend\rl_lab\lunar\evaluate.py", line 223, in main
+    record_replay(net, algo, c, s, REPLAYS)
+  File "C:\Users\HP\Documents\7mo SEMESTRE\INTELIGENCIA ARTIFICIAL\2da Unidad\APRENDIZAJE POR REFUERZO\backend\rl_lab\lunar\evaluate.py", line 78, in record_replay
+    (out_dir / f"{algo}_ep{ckpt:03d}_seed{seed}.json").write_text(json.dumps(compact(r)), encoding="utf-8")
+                                                                  ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\HP\AppData\Local\Programs\Python\Python311\Lib\json\__init__.py", line 231, in dumps
+    return _default_encoder.encode(obj)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\HP\AppData\Local\Programs\Python\Python311\Lib\json\encoder.py", line 200, in encode
+    chunks = self.iterencode(o, _one_shot=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\HP\AppData\Local\Programs\Python\Python311\Lib\json\encoder.py", line 258, in iterencode
+    return _iterencode(o, 0)
+           ^^^^^^^^^^^^^^^^^
+  File "C:\Users\HP\AppData\Local\Programs\Python\Python311\Lib\json\encoder.py", line 180, in default
+    raise TypeError(f'Object of type {o.__class__.__name__} '
+TypeError: Object of type bool is not JSON serializable

@@ -1,0 +1,11 @@
+torch==2.15.0
+gymnasium[box2d]==1.4.0
+stable-baselines3==2.9.2
+numpy
+pandas
+scipy
+matplotlib
+fastapi
+uvicorn[standard]
+pytest
+httpx

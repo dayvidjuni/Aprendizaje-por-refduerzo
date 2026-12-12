@@ -1,0 +1,77 @@
+{
+  "unidad_de_analisis": "media por semilla de entrenamiento, evaluaci\u00f3n greedy en 100 semillas comunes",
+  "return_ddqn_vs_dqn": {
+    "mean_a": 226.93862402744443,
+    "mean_b": 237.10250581154295,
+    "diff": -10.163881784098521,
+    "welch_t": -0.407031082856299,
+    "welch_p": 0.6978832870983592,
+    "mannwhitney_u": 14.0,
+    "mannwhitney_p": 0.8412698412698413,
+    "cohen_d": -0.25742906006212385,
+    "n_a": 5,
+    "n_b": 5
+  },
+  "success_ddqn_vs_dqn": {
+    "mean_a": 0.7619999999999999,
+    "mean_b": 0.74,
+    "diff": 0.02199999999999991,
+    "welch_t": 0.18337153971768677,
+    "welch_p": 0.859147741921166,
+    "mannwhitney_u": 15.0,
+    "mannwhitney_p": 0.6751736149271245,
+    "cohen_d": 0.11597434471198391,
+    "n_a": 5,
+    "n_b": 5
+  },
+  "qbias_ddqn_vs_dqn": {
+    "mean_a": -19.95923054891198,
+    "mean_b": -25.981267086872073,
+    "diff": 6.022036537960094,
+    "welch_t": 0.5128064478296599,
+    "welch_p": 0.6285962064194288,
+    "mannwhitney_u": 10.0,
+    "mannwhitney_p": 0.6904761904761905,
+    "cohen_d": 0.324327274792407,
+    "n_a": 5,
+    "n_b": 5
+  },
+  "train_last100_ddqn_vs_dqn": {
+    "mean_a": 251.79470007182198,
+    "mean_b": 266.5187123688369,
+    "diff": -14.724012297014895,
+    "welch_t": -1.467880443388806,
+    "welch_p": 0.2108069481558359,
+    "mannwhitney_u": 4.0,
+    "mannwhitney_p": 0.09523809523809523,
+    "cohen_d": -0.9283691067852954,
+    "n_a": 5,
+    "n_b": 5
+  },
+  "paired_same_train_seed": {
+    "n": 5,
+    "mean_diff": -10.163881784098539,
+    "paired_t_p": 0.6423449938276569,
+    "wilcoxon_p": 1.0
+  },
+  "bootstrap_ci_mean_return": {
+    "dqn": [
+      217.5785172065226,
+      257.4649765703492
+    ],
+    "ddqn": [
+      185.40007784776392,
+      257.97466870860654
+    ]
+  },
+  "bootstrap_ci_q_bias": {
+    "dqn": [
+      -34.18509828634251,
+      -18.46451406009222
+    ],
+    "ddqn": [
+      -34.55163066959388,
+      1.725751809721698
+    ]
+  }
+}

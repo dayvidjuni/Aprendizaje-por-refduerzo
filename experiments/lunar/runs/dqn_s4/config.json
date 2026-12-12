@@ -1,0 +1,56 @@
+{
+  "algo": "dqn",
+  "seed": 4,
+  "env": "LunarLander-v3",
+  "config": {
+    "algo": "dqn",
+    "episodes": 600,
+    "gamma": 0.99,
+    "lr": 0.0005,
+    "batch_size": 128,
+    "buffer_size": 100000,
+    "warmup_steps": 1000,
+    "train_freq": 4,
+    "target_update_steps": 1000,
+    "eps_start": 1.0,
+    "eps_end": 0.01,
+    "eps_decay": 0.99,
+    "hidden": [
+      256,
+      256
+    ],
+    "grad_clip": 10.0,
+    "checkpoints": [
+      0,
+      50,
+      100,
+      200,
+      300,
+      400,
+      500,
+      600
+    ],
+    "probe_episodes": 10,
+    "probe_seed_base": 50000,
+    "episode_seed_stride": 100000
+  },
+  "episode_seed_rule": "seed * 100000 + episodio",
+  "probe_seeds": [
+    50000,
+    50001,
+    50002,
+    50003,
+    50004,
+    50005,
+    50006,
+    50007,
+    50008,
+    50009
+  ],
+  "torch": "2.15.0+cpu",
+  "gymnasium": "1.4.0",
+  "numpy": "2.4.6",
+  "python": "3.11.0",
+  "device": "cpu",
+  "cpu": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel"
+}
