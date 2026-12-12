@@ -13,11 +13,11 @@ Fecha: diciembre de 2026
 
 ## 1. Resumen
 
-El aprendizaje por refuerzo permite que un programa aprenda a tomar decisiones a partir de la experiencia, recibiendo una recompensa por cada acción. Este ensayo evalúa experimentalmente dos problemas de naturaleza distinta. En el primero, un módulo lunar simulado debe aprender a aterrizar, y se comparan los algoritmos DQN y Double DQN, este último propuesto para corregir la tendencia de DQN a sobreestimar el valor de sus acciones. En el segundo, un almacén con demanda diaria aleatoria debe decidir cuánto reponer, y se compara un agente entrenado con PPO frente a la política clásica de reorden (s, S). Cada algoritmo de control se entrenó durante 600 episodios con cinco semillas independientes y se evaluó sin exploración en las mismas 100 condiciones iniciales. Ambos superaron el umbral de 200 puntos, con una recompensa media de 237.1 para DQN y de 226.9 para Double DQN, una diferencia que no resultó estadísticamente significativa. La medición del sesgo mostró que las dos redes sobreestimaron el valor al inicio del entrenamiento y lo subestimaron al final, sin diferencias consistentes entre ellas. En el almacén, PPO aprendió por sí solo una regla parecida a (s, S) y alcanzó entre el 98.4 % y el 99.7 % del beneficio de la política clásica ajustada, con un nivel de servicio superior al 99 %. Se concluye que, en estos problemas y con este presupuesto de entrenamiento, ninguna de las variantes de DQN se impone a la otra y que el aprendizaje por refuerzo se aproxima mucho, sin superarla, a una política clásica que es casi óptima en este tipo de modelo.
+El ensayo compara DQN y Double DQN en el descenso de un módulo lunar simulado y PPO frente a una regla (s, S) en un almacén con demanda Poisson. Los agentes lunares se entrenaron durante 600 episodios para cada una de cinco semillas emparejadas. Se evaluaron de forma greedy en 100 condiciones iniciales comunes. DQN obtuvo un retorno medio de 237.1 y Double DQN de 226.9. La diferencia fue inconcluyente. En las sondas, la diferencia entre Q y el retorno descontado observado fue positiva en los checkpoints 50 y 100 y negativa desde el 200. El diagnóstico depende de los estados visitados y de los retornos observables. En inventarios, el PPO histórico alcanzó entre el 98.4 % y el 99.7 % del beneficio de la regla ajustada en los tres escenarios propios, con niveles de servicio superiores al 99 %. Los intervalos de inventario se refieren a la demanda simulada para las políticas entrenadas.
 
 ## 2. Abstract
 
-Reinforcement learning allows a program to learn how to make decisions from experience, receiving a reward for each action. This essay experimentally evaluates two problems of a different nature. In the first, a simulated lunar module must learn to land, and the DQN and Double DQN algorithms are compared, the latter proposed to correct DQN's tendency to overestimate the value of its actions. In the second, a warehouse with random daily demand must decide how much to restock, and an agent trained with PPO is compared with the classic (s, S) reorder policy. Each control algorithm was trained for 600 episodes with five independent seeds and evaluated without exploration on the same 100 initial conditions. Both exceeded the 200-point threshold, with a mean reward of 237.1 for DQN and 226.9 for Double DQN, a difference that was not statistically significant. The bias measurement showed that both networks overestimated value early in training and underestimated it at the end, with no consistent differences between them. In the warehouse, PPO learned on its own a rule similar to (s, S) and reached between 98.4 % and 99.7 % of the profit of the tuned classic policy, with a service level above 99 %. It is concluded that, in these problems and with this training budget, neither DQN variant prevails over the other, and that reinforcement learning comes very close to, without surpassing, a classic policy that is nearly optimal for this type of model.
+This study compares DQN and Double DQN on a simulated lunar landing task and PPO against a tuned (s, S) rule in a warehouse with Poisson demand. The lunar agents trained for 600 episodes for each of five matched training seeds and were evaluated greedily on 100 shared initial conditions. Mean returns were 237.1 for DQN and 226.9 for Double DQN, with inconclusive evidence of a difference. The gap between predicted Q and observed discounted return was positive at checkpoints 50 and 100 and negative from checkpoint 200 in the probe episodes. This diagnostic depends on visited states and observable returns. The historical PPO policies achieved 98.4% to 99.7% of the tuned rule’s profit in the three matched inventory scenarios, with service levels above 99%. The inventory intervals describe demand variation conditional on the trained policies.
 
 ## 3. Palabras clave
 
@@ -71,7 +71,7 @@ Los métodos actor-crítico combinan una política, el actor, con una estimació
 
 ### 5.5. Aprendizaje por refuerzo en gestión de inventarios
 
-La teoría clásica de inventarios demostró que, cuando hay un costo fijo por pedido y la demanda de cada periodo es independiente, la mejor política tiene la forma (s, S): pedir hasta el nivel S cuando el inventario cae a s o menos (Scarf, 1960). En la práctica las empresas usan reglas de este tipo. Boute et al. (2022) revisaron el uso del aprendizaje por refuerzo profundo en inventarios y señalaron que su principal promesa está en problemas donde no se conocen políticas óptimas sencillas. Gijsbrechts et al. (2022) encontraron que los agentes profundos pueden igualar a heurísticas bien ajustadas, aunque con un esfuerzo de ajuste considerable y sin superarlas siempre. Este antecedente es importante para interpretar el reto 5, porque el problema planteado es justamente uno en que (s, S) es casi óptima.
+La teoría clásica de inventarios demostró la optimalidad de políticas (s, S) bajo determinadas hipótesis de costos y transiciones (Scarf, 1960). La regla ordena hasta el nivel S cuando el inventario cae a s o menos. Boute et al. (2022) revisaron aplicaciones de aprendizaje por refuerzo en inventarios. Gijsbrechts et al. (2022) compararon políticas aprendidas con heurísticas en varios problemas. En este trabajo (s, S) es una línea base empírica calibrada para cada escenario.
 
 ### 5.6. Rigor en la evaluación
 
@@ -113,7 +113,7 @@ La red recibe los ocho números del estado, tiene dos capas ocultas de 256 neuro
 | Factor de descuento γ | 0.99 | Horizonte de unos 100 pasos |
 | Memoria de repetición | 100 000 transiciones | Varios cientos de episodios recientes |
 | Tamaño de lote | 128 | Equilibrio entre ruido y costo |
-| Pasos iniciales aleatorios | 1 000 | Llenar la memoria antes de aprender |
+| Pasos iniciales antes de aprender | 1 000 | Llenar la memoria durante la exploración inicial |
 | Frecuencia de aprendizaje | cada 4 pasos | Práctica estándar |
 | Copia a la red objetivo | cada 1 000 pasos | Objetivo estable entre copias |
 | Exploración ε | de 1.0 a 0.01, factor 0.99 por episodio | Exploración casi nula desde el episodio 460 |
@@ -123,7 +123,7 @@ La red recibe los ocho números del estado, tiene dos capas ocultas de 256 neuro
 
 Cada algoritmo se entrenó cinco veces, con las semillas 0 a 4. Para una misma semilla, DQN y Double DQN partieron de los mismos pesos iniciales y enfrentaron las mismas condiciones iniciales en cada episodio, porque el entorno se reinició con la semilla de entrenamiento multiplicada por 100 000 más el número de episodio. Se guardaron copias de la red en los episodios 0, 50, 100, 200, 300, 400, 500 y 600, y el estado completo del entrenamiento cada 25 episodios para poder reanudarlo si se interrumpía.
 
-Para estudiar la sobreestimación no basta con comparar promedios de Q, porque un valor más bajo no implica que sea más correcto. Por eso, en cada copia guardada se jugaron 10 episodios sin exploración con las mismas semillas para ambos algoritmos, y en cada estado visitado se comparó el valor Q de la acción elegida con el retorno descontado que realmente se obtuvo desde ese estado. La diferencia promedio se denomina sesgo; un sesgo positivo indica sobreestimación. En los episodios truncados se excluyeron los últimos 300 pasos, cuyo retorno observado está incompleto.
+En cada checkpoint se ejecutaron 10 episodios greedy por semilla de entrenamiento. Se contrastó Q de la acción elegida con su retorno descontado observado en los mismos pasos. La diferencia Q − G se promedió primero por episodio. Cuando hubo truncamiento se excluyeron del promedio los últimos 300 pasos y se descontaron las recompensas hasta el corte. Un valor positivo indica que Q excede ese retorno observado en las trayectorias muestreadas. Cada política recorre sus propios estados y el retorno truncado omite una cola de signo desconocido, lo que limita la interpretación como sesgo de maximización.
 
 La evaluación final usó el modelo del episodio 600 de cada semilla, sin exploración, en 100 episodios con las semillas 10 000 a 10 099, iguales para ambos algoritmos. Como referencia se evaluó también un agente que elige acciones al azar. Para la comparación estadística se tomó como unidad la media de cada semilla de entrenamiento, con cinco valores por algoritmo, y se aplicaron la prueba t de Welch, la prueba de Mann-Whitney y el tamaño del efecto d de Cohen.
 
@@ -135,7 +135,7 @@ Se construyó un entorno propio que hereda de la clase Env de Gymnasium y que fu
 
 | Elemento | Definición |
 |---|---|
-| Estado | Inventario disponible dividido entre la capacidad, y el día de la semana codificado con seno y coseno |
+| Estado del MDP | Inventario disponible y día del episodio. El entorno actual observa inventario normalizado, seno y coseno del día de la semana y fracción de tiempo restante |
 | Acción | Cantidad a pedir: 0, 5, 10, … hasta 100 unidades, 21 opciones |
 | Transición | Llega el pedido, se presenta una demanda de Poisson con media según el día, se vende lo posible |
 | Recompensa | Beneficio neto del día |
@@ -145,17 +145,17 @@ Cada día sigue siempre el mismo orden. Primero el agente observa el inventario 
 
 La recompensa diaria es:
 
-beneficio = 12 · vendido − 6 · recibido − 40 · [hubo pedido] − 0.2 · inventario final − 4 · demanda no atendida
+beneficio = 12 · vendido − 6 · recibido − 40 · [se recibió un pedido] − 0.2 · inventario final − 4 · demanda no atendida + 6 · inventario final · [día 60]
 
-El precio de venta es 12, el costo de compra 6, el costo fijo por pedido 40, el almacenamiento 0.2 por unidad y día y la penalización por faltante 4 por unidad, todo en unidades monetarias ilustrativas. El inventario que sobra al final del día 60 se valora a su costo de compra, para que ninguna política gane simplemente vaciando el almacén al final. El inventario inicial se sortea entre 20 y 60 unidades.
+Los parámetros económicos se expresan en unidades monetarias ilustrativas. El inventario inicial se sortea entre 20 y 60 unidades y el saldo del último día tiene valor residual al costo de compra. El entorno actual termina al cierre del día 60.
 
 Se definieron tres escenarios de demanda: estable, con media de 20 unidades diarias; estacional, con medias de 14, 16, 18, 20, 26, 30 y 16 de lunes a domingo; y alta, con media de 32 unidades.
 
 ### 6.6. Políticas comparadas y protocolo del reto 5
 
-La política (s, S) ordena subir el inventario hasta S cuando cae a s o menos. Sus dos valores se ajustaron por búsqueda exhaustiva, probando todas las combinaciones en múltiplos de 5, en 100 escenarios de calibración con las semillas 10 000 a 10 099. Los valores elegidos fueron s = 20 y S = 95 para el escenario estable, s = 20 y S = 110 para el estacional y s = 30 y S = 110 para el de demanda alta.
+La política (s, S) busca llegar a S cuando el inventario cae a s o menos. Redondea a un múltiplo de cinco y limita la orden a 100 unidades, antes de la restricción de capacidad. Se ajustó por búsqueda en rejilla sobre 100 escenarios de calibración con las semillas 10 000 a 10 099. Se eligieron (20, 95), (20, 110) y (30, 110) para demanda estable, estacional y alta.
 
-El agente PPO se entrenó con Stable-Baselines3 durante 600 000 pasos, unos 10 000 episodios, con tres semillas por escenario. Se usó una red de dos capas de 64 neuronas, 8 entornos en paralelo, tasa de aprendizaje 0.0003, recorte 0.2 y coeficiente de entropía 0.01. La recompensa se multiplicó por 0.01 solo durante el entrenamiento, para mantener los gradientes en una escala adecuada.
+Se entrenaron tres modelos PPO por escenario con Stable-Baselines3. Se solicitaron 600 000 transiciones y cada modelo completó 602 112 por el tamaño del rollout, con 10 032 episodios completos. Se usaron dos capas de 64 neuronas, 8 entornos vectorizados, tasa 0.0003, recorte 0.2 y entropía 0.01. La recompensa se escaló por 0.01 durante el entrenamiento. Los modelos históricos observaron inventario y día semanal, con truncamiento al día 60 y semillas de primer reset vectorizado solapadas entre corridas. El entorno y el lanzador actuales corrigen esos dos aspectos del horizonte y separan las semillas de vectorización, mientras que la evaluación mantiene los pesos históricos.
 
 La evaluación usó 200 escenarios con las semillas 900 000 a 900 199, que no se emplearon ni para entrenar a PPO ni para ajustar (s, S). Para cada semilla ambas políticas enfrentaron exactamente la misma secuencia de demanda y el mismo inventario inicial, y PPO actuó de forma determinista. La comparación se hizo por pares, episodio contra episodio, con intervalos de confianza por remuestreo y la prueba de Wilcoxon. Además se evaluó la robustez: las políticas ajustadas para el escenario estable se probaron con demanda alta y con demanda estacional.
 
@@ -207,17 +207,17 @@ La Tabla 4 presenta las pruebas estadísticas. Ninguna diferencia alcanza signif
 | Sesgo de Q | −20.0 | −26.0 | 6.0 | 0.63 | 0.69 | 0.32 |
 | Recompensa, últimos 100 episodios | 251.8 | 266.5 | −14.7 | 0.21 | 0.10 | −0.93 |
 
-Un hallazgo llamativo es la brecha entre el entrenamiento y la evaluación. Con una exploración residual de 1 %, los agentes tenían más del 90 % de éxitos, pero al eliminar por completo la exploración el éxito bajó a cerca del 75 %. En DQN casi todos los fracasos adicionales son episodios en que la nave se mantiene suspendida sobre la plataforma sin decidirse a bajar; en Double DQN también aparecen choques, 43 de los cuales pertenecen a la semilla 0.
+En los últimos 100 episodios de entrenamiento, con ε = 0.01, el éxito superó el 90 %. En la evaluación greedy del modelo final fue de 74.0 % en DQN y 76.2 % en Double DQN. En DQN predominó el tiempo agotado entre los episodios sin aterrizaje y en Double DQN 43 de los 52 choques correspondieron a la semilla 0. Las diferencias de política, semillas y etapa de entrenamiento impiden atribuir la brecha solo a la exploración.
 
 ### 7.3. Evolución a lo largo del entrenamiento
 
-La Figura 5 muestra el desempeño de cada copia guardada en 20 episodios sin exploración. En los episodios 0, 50 y 100 ningún agente aterriza; a los 50 episodios la nave ya aprendió a no estrellarse, pero se queda flotando hasta agotar el tiempo. Entre los episodios 200 y 400 se produce el salto principal. El mejor momento fue el episodio 400, con 92 % de éxito para DQN y 87 % para Double DQN; después ambos empeoraron levemente, lo que sugiere cierta inestabilidad de la política en la etapa final.
+La Figura 5 resume 20 episodios greedy por checkpoint y por modelo. Los checkpoints 0, 50 y 100 registraron cero aterrizajes. Entre los puntos observados, el checkpoint 400 tuvo los mayores retornos medios y tasas de éxito, de 92 % para DQN y 87 % para Double DQN. Es una comparación descriptiva sobre un subconjunto de las semillas de evaluación final.
 
 **Figura 5.** Recompensa y tasa de éxito de cada checkpoint. Archivo: figuras/fig04_checkpoints.png
 
 ### 7.4. Sobreestimación de los valores Q
 
-La Figura 6 compara los valores Q predichos con los retornos realmente obtenidos. En los episodios 50 y 100 ambas redes sobreestimaron el valor entre 20 y 30 puntos. A partir del episodio 200 la relación se invirtió y las dos redes subestimaron el retorno entre 4 y 30 puntos. En ninguna etapa la diferencia entre DQN y Double DQN superó la variabilidad entre semillas.
+La Figura 6 compara Q y G observado sobre los mismos pasos de los episodios de sondeo. Q − G fue positivo en los checkpoints 50 y 100 y negativo desde el 200. La prueba exploratoria del checkpoint final, con las semillas de evaluación final, dio p = 0.629 en Welch para el diagnóstico. La comparación permanece inconcluyente con cinco semillas por algoritmo.
 
 **Figura 6.** Sesgo de los valores Q y comparación con el retorno descontado observado. Archivo: figuras/fig03_sesgo_q.png
 
@@ -239,7 +239,7 @@ La Figura 7 complementa el análisis con la pérdida, el valor Q máximo medio y
 
 ### 7.5. Gestión de inventarios
 
-Los nueve entrenamientos de PPO convergieron de forma muy similar entre semillas, como muestra la Figura 8: el beneficio crece rápidamente durante los primeros 150 000 pasos y luego se estabiliza ligeramente por debajo del nivel de la política (s, S). Cada entrenamiento tardó unos seis minutos.
+En la Figura 8 las curvas muestran una subida inicial del beneficio y una etapa posterior con variación entre semillas. Este registro descriptivo corresponde a los episodios observados del entrenamiento.
 
 **Figura 8.** Beneficio por episodio durante el entrenamiento de PPO. Archivo: figuras/fig09_entrenamiento_ppo.png
 
@@ -278,46 +278,46 @@ El mayor costo de adquisición de PPO se compensa casi por completo con el valor
 
 **Figura 11.** Costos operativos por escenario y política. Archivo: figuras/fig12_costos.png
 
-En la prueba de robustez, cuando las políticas ajustadas al escenario estable enfrentaron demanda alta, ambas perdieron nivel de servicio, que bajó al 97 %, y quedaron prácticamente empatadas, con una diferencia de −0.7 y un intervalo de −29.3 a 27.5. Con demanda estacional, (s, S) mantuvo una ventaja de 57.8 unidades monetarias por episodio. Como referencia, una política que pide al azar obtuvo solo 3 623 en el escenario estable, porque llena el almacén y paga muchos pedidos.
+Al transferir las políticas de demanda estable a demanda alta, el nivel de servicio medio bajó a 97.5 % en PPO y 96.8 % en (s, S). La diferencia de beneficio fue −0.7 u.m. con IC 95 % de −29.3 a 27.5. En demanda estacional, la diferencia fue −57.8 u.m. para PPO. La política aleatoria obtuvo 3 623 u.m. en demanda estable, con inventario y costos de pedidos más altos.
 
 ## 8. Discusión
 
 ### 8.1. DQN frente a Double DQN
 
-El resultado principal del reto 3 es que, en LunarLander y con 600 episodios, Double DQN no superó a DQN. Las curvas de aprendizaje son casi idénticas, las diferencias finales no son significativas y cambian de signo según la métrica. Esto no contradice a van Hasselt et al. (2016), sino que matiza el alcance de su hallazgo. La sobreestimación que corrige Double DQN es mayor cuando hay muchas acciones, mucho ruido en las estimaciones y entrenamientos largos, como en los juegos de Atari con 18 acciones y millones de pasos. LunarLander tiene solo cuatro acciones, y el experimento de la Figura 6 muestra que la sobreestimación solo fue relevante al inicio del entrenamiento, cuando la política todavía era mala, y que luego se convirtió en una leve subestimación.
+La comparación en LunarLander es inconcluyente para el retorno final. Los resultados de Atari de van Hasselt et al. (2016) corresponden a tareas y presupuestos distintos. En este estudio el diagnóstico se limita al Q de la acción greedy y a su retorno observado. Una comparación del sesgo de maximización requeriría estados compartidos y referencias más precisas de valor por acción.
 
-Esa subestimación final merece una explicación. Una red objetivo que se copia cada 1 000 pasos siempre va un poco atrasada respecto de la política que mejora, de modo que sus objetivos reflejan una conducta anterior y peor. Además, la gran recompensa de aterrizaje llega al final del episodio y debe propagarse hacia atrás paso a paso, lo que es lento. Ambos efectos llevan a valores por debajo del retorno real, y como los dos algoritmos comparten la red objetivo y la frecuencia de copia, los dos los sufren por igual. En ese contexto el mecanismo de Double DQN, que solo puede bajar el objetivo, no tiene un error positivo que corregir.
+El rezago de la red objetivo y la propagación de recompensas tardías podrían contribuir a las diferencias Q − G observadas. El experimento carece de una intervención que aísle sus efectos. La desigualdad entre los objetivos DQN y Double DQN vale cuando se evalúan sobre el mismo conjunto de redes; los pesos entrenados pueden diferir.
 
-La brecha entre el entrenamiento y la evaluación es otro hallazgo útil. Con un 1 % de acciones aleatorias los agentes aterrizaban más del 90 % de las veces, pero sin ninguna exploración se quedaban flotando entre uno de cada ocho y uno de cada cinco episodios. Una explicación razonable es que la política greedy cae en ciclos en que mantener la altura parece tan valioso como bajar, y una pequeña perturbación aleatoria basta para romperlos. Esto advierte que la forma de evaluar cambia la conclusión, y que reportar solo la recompensa de entrenamiento habría dado una imagen demasiado optimista.
+La exploración residual podría cambiar algunas trayectorias. Para aislar su efecto, se podría evaluar el mismo checkpoint con y sin exploración usando las mismas semillas del entorno.
 
-Por último, el desempeño fue mejor en el episodio 400 que en el 600. Es un comportamiento conocido de DQN: sin una estrategia de selección del mejor modelo, la política puede degradarse aunque la pérdida siga bajando. En una aplicación real convendría guardar el modelo con mejor desempeño en validación en lugar del último.
+El checkpoint 400 alcanzó el mayor retorno medio en las 20 semillas observadas por modelo. Para seleccionarlo como modelo final haría falta una validación independiente de la evaluación final.
 
 ### 8.2. PPO frente a la política (s, S)
 
-El resultado del reto 5 debe leerse junto con la teoría de inventarios. El entorno cumple casi exactamente las condiciones en que Scarf (1960) demostró que una política (s, S) es óptima: costo fijo por pedido, demanda independiente entre días y reposición inmediata. Por eso la política clásica, ajustada con 100 escenarios, representa prácticamente el techo alcanzable, y la pregunta relevante es cuánto se acerca PPO a ese techo sin conocer la teoría. La respuesta es que se acerca mucho: entre el 98.4 % y el 99.7 % del beneficio, con el mismo nivel de servicio, y llegando por sí solo a una regla con la misma estructura. Esto coincide con lo que reportan Gijsbrechts et al. (2022), para quienes los agentes profundos suelen igualar o quedar muy cerca de heurísticas bien ajustadas.
+La regla (s, S) es competitiva en la rejilla de calibración. La demanda semanal no estacionaria, el horizonte finito y el límite de pedido hacen necesaria una comparación específica para medir su distancia respecto del óptimo. El beneficio de PPO se aproxima al de la regla ajustada. El experimento no identifica la estructura interna de las decisiones de PPO.
 
-Que la diferencia sea estadísticamente significativa no la hace económicamente grande. Con 200 episodios pareados, incluso una diferencia de 100 unidades monetarias sobre más de 6 000 se detecta con claridad. La causa es concreta: PPO mantiene un pequeño colchón de inventario adicional que reduce algo los faltantes cuando la demanda es alta, pero que la mayor parte del tiempo solo genera costo de almacenamiento.
+Las diferencias de beneficio son pequeñas en relación con el beneficio total. El intervalo pareado usa 200 demandas y condiciona a los tres modelos PPO por escenario. En demanda estable, PPO registra mayores costos de almacenamiento y pedidos. En estacional la diferencia en costos de pedido es mayor y PPO mantiene menos unidades en promedio. Los componentes describen el balance económico observado.
 
 El escenario estacional era el único donde PPO tenía información que (s, S) no usa, el día de la semana. Allí la diferencia fue la menor y dos de las tres semillas no se distinguieron de la política clásica. Aun así, el agente no logró convertir esa información en una ventaja clara. Una política (s, S) con valores distintos por día de la semana, o un entrenamiento más largo, podrían aclarar si esa ventaja potencial existe.
 
-La prueba de robustez es alentadora para ambas políticas. Ante una demanda 60 % mayor que la prevista, ninguna colapsó y las dos perdieron lo mismo. Esto sugiere que PPO no memorizó los escenarios de entrenamiento, sino que aprendió una regla general razonable.
+La transferencia a demanda alta muestra una diferencia de beneficio incierta y menor servicio para ambas políticas. La transferencia estacional favorece descriptivamente a la regla calibrada en demanda estable. Estos dos escenarios limitan el alcance de cualquier afirmación sobre generalización.
 
 ### 8.3. Limitaciones
 
-Las conclusiones deben leerse con las siguientes limitaciones. Cinco semillas por algoritmo solo permiten detectar diferencias grandes entre DQN y Double DQN; una diferencia real pero pequeña podría pasar desapercibida. Se usó una única configuración de hiperparámetros, compartida por ambos algoritmos, y otra configuración podría favorecer a cualquiera de ellos. El sesgo de Q se midió en los estados que visita la política greedy y no en todo el espacio de estados. En el reto 5, el modelo de inventario es deliberadamente sencillo: un solo producto, reposición inmediata, ventas perdidas y parámetros económicos ilustrativos que no provienen de una empresa real. Finalmente, PPO se entrenó con un presupuesto fijo de 600 000 pasos y no se exploraron variantes de su arquitectura ni de su recompensa.
+El estudio lunar usa cinco pares de semillas y una configuración compartida. Las sondas Q recorren estados diferentes según la política y están condicionadas a la cola observable. El estudio de inventario usa un producto, reposición inmediata, ventas perdidas y parámetros ilustrativos. Sus tres modelos por escenario tienen semillas de vectorización históricas solapadas y un horizonte sin observación del tiempo restante.
 
 ## 9. Conclusiones
 
 1. DQN y Double DQN, implementados desde cero, aprendieron a aterrizar el módulo lunar en 600 episodios. Ambos superaron el umbral de 200 puntos, con recompensas finales de 237.1 y 226.9 sin exploración, frente a −172.7 de un agente aleatorio.
 2. No se encontró una diferencia estadísticamente significativa entre DQN y Double DQN en recompensa, tasa de éxito ni sesgo de Q. Con la evidencia obtenida no puede afirmarse la superioridad de ninguno en este problema.
-3. La sobreestimación de los valores Q existió al inicio del entrenamiento en ambos algoritmos, y al final se transformó en una subestimación moderada. En LunarLander, con cuatro acciones, el beneficio teórico de Double DQN no se manifestó de forma medible.
-4. La evaluación sin exploración reveló una brecha importante respecto del desempeño durante el entrenamiento, debida sobre todo a episodios en que la nave queda suspendida. La manera de evaluar influye en la conclusión.
-5. El agente PPO aprendió por sí solo una política de reposición con la estructura (s, S) y alcanzó entre el 98.4 % y el 99.7 % del beneficio de la política clásica ajustada, con el mismo nivel de servicio. La política clásica conservó una ventaja pequeña pero consistente, explicada por el menor inventario promedio que mantiene.
-6. En términos generales, el aprendizaje por refuerzo profundo resolvió ambos problemas de forma competitiva, pero en problemas donde existen soluciones clásicas casi óptimas su aporte no es superarlas, sino acercarse a ellas sin necesidad de conocer la teoría que las sustenta.
+3. El diagnóstico Q − G observado fue positivo al inicio y negativo al final en las sondas. Su interpretación se limita a los estados visitados y a los retornos observados.
+4. Las tasas de éxito de entrenamiento y evaluación difieren. El tiempo agotado representó el 22.4 % de las evaluaciones DQN y el 12.4 % de Double DQN.
+5. PPO alcanzó entre el 98.4 % y el 99.7 % del beneficio medio de la regla ajustada, con servicio superior al 99 % en los escenarios propios.
+6. Los resultados de inventario comparan las políticas entrenadas bajo los escenarios y parámetros evaluados. La incertidumbre sobre nuevos entrenamientos exige más semillas de PPO.
 
 ## 10. Recomendaciones
 
-1. Repetir la comparación de DQN y Double DQN con más semillas, al menos diez por algoritmo, para detectar diferencias más pequeñas.
+1. Ampliar las semillas de entrenamiento tras definir una diferencia de rendimiento de interés y un diseño pareado.
 2. Evaluar ambos algoritmos en entornos con más acciones o con recompensas más ruidosas, donde la teoría anticipa una sobreestimación mayor.
 3. Seleccionar el modelo final según su desempeño en episodios de validación y no simplemente el último guardado.
 4. Reportar siempre resultados con y sin exploración, porque pueden diferir de forma notable.

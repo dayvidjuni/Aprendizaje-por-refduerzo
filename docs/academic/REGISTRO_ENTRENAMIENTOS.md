@@ -29,15 +29,15 @@ Incidencias: ninguna corrida se interrumpió. La primera evaluación falló al s
 
 | Corrida | Pasos | Episodios | Tiempo, s | Beneficio últimos 200 episodios |
 |---|---|---|---|---|
-| estable_s0 | 600,000 | 10,032 | 547 | 6222.1 |
-| estable_s1 | 600,000 | 10,032 | 360 | 6244.1 |
-| estable_s2 | 600,000 | 10,032 | 358 | 6203.1 |
-| estacional_s0 | 600,000 | 10,032 | 357 | 6140.9 |
-| estacional_s1 | 600,000 | 10,032 | 356 | 6166.2 |
-| estacional_s2 | 600,000 | 10,032 | 356 | 6168.3 |
-| alta_s0 | 600,000 | 10,032 | 356 | 10242.8 |
-| alta_s1 | 600,000 | 10,032 | 357 | 10284.9 |
-| alta_s2 | 600,000 | 10,032 | 356 | 10283.2 |
+| estable_s0 | 602,112 | 10,032 | 547 | 6222.1 |
+| estable_s1 | 602,112 | 10,032 | 360 | 6244.1 |
+| estable_s2 | 602,112 | 10,032 | 358 | 6203.1 |
+| estacional_s0 | 602,112 | 10,032 | 357 | 6140.9 |
+| estacional_s1 | 602,112 | 10,032 | 356 | 6166.2 |
+| estacional_s2 | 602,112 | 10,032 | 356 | 6168.3 |
+| alta_s0 | 602,112 | 10,032 | 356 | 10242.8 |
+| alta_s1 | 602,112 | 10,032 | 357 | 10284.9 |
+| alta_s2 | 602,112 | 10,032 | 356 | 10283.2 |
 
 La corrida estable_s0 se ejecutó primero como validación de la configuración, en paralelo con los entrenamientos de LunarLander, lo que explica su mayor tiempo. Su resultado se conservó porque la configuración no se modificó después.
 

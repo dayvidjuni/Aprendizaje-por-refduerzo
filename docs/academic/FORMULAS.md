@@ -39,7 +39,7 @@ Con probabilidad ε se elige una acción al azar; en otro caso argmax_a Q_θ(s, 
 
 sesgo = (1/N) Σ_t [ Q_θ(s_t, a_t) − G_t ]
 
-Se calcula en episodios greedy de sondeo. En episodios truncados se excluyen los últimos 300 pasos.
+Se calcula por episodio greedy de sondeo y se promedia entre episodios. En los truncados se excluyen del promedio los últimos 300 pasos. Tanto Q como G se promedian sobre los mismos pasos y G incorpora las recompensas observadas hasta el corte. La cola posterior al corte queda sin observar.
 
 ## Objetivo recortado de PPO
 

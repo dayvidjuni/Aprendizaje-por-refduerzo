@@ -48,7 +48,7 @@ React 19, TypeScript y Vite. Rutas con HashRouter y carga diferida por página.
 | Pieza | Función |
 |---|---|
 | `LunarCanvas` | dibuja el estado real: nave, patas, terreno, plataforma; partículas solo si la acción real enciende el motor |
-| `useEpisodePlayer` | reproducción a 50 cuadros por segundo, igual que el entorno |
+| `useEpisodePlayer` | reproducción a 50 pasos por segundo, con reloj compartido en comparación |
 | `Warehouse` | almacén isométrico en SVG, cajas proporcionales al inventario real |
 | `useDayPlayer` | reproducción día a día con eventos de pedido, venta y faltante |
 | `Plot` | fábrica de Plotly con la paleta validada |
@@ -59,5 +59,6 @@ React 19, TypeScript y Vite. Rutas con HashRouter y carga diferida por página.
 - **CPU en lugar de GPU.** Con redes de 256 neuronas y lotes de 128, la transferencia a la GTX 1650 cuesta más que el cálculo. Un proceso por semilla aprovecha los 12 hilos.
 - **Semillas por episodio.** Cada episodio se reinicia con semilla × 100000 + índice, así DQN y Double DQN ven las mismas condiciones iniciales en cada episodio de una misma semilla.
 - **Demanda pregenerada.** El entorno de inventarios genera los 60 días al reiniciar, de modo que la demanda no depende de la política.
+- **Horizonte de inventario.** El entorno incorpora tiempo restante en la observación y termina al liquidar el inventario. En inferencia, el adaptador de PPO proporciona tres entradas cuando carga un modelo histórico.
 - **Reanudación exacta.** Se guardan redes, optimizador, memoria, generadores aleatorios y contador de pasos; una prueba compara entrenamiento continuo contra interrumpido.
 - **Checkpoints livianos en git.** Solo se versionan los de la semilla 0 completos y los finales de las demás semillas.

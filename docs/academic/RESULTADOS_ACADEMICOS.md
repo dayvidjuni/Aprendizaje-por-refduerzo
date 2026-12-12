@@ -17,7 +17,7 @@ Todos los valores proceden de archivos generados por los experimentos. La column
 | Métrica | DQN | Double DQN | Aleatorio | Fuente |
 |---|---|---|---|---|
 | Recompensa media de evaluación | 237.1 | 226.9 | −172.7 | experiments/lunar/results/final_summary_by_algo.csv |
-| Desviación estándar | 69.7 | 80.0 | 105.5 | ídem |
+| Desviación estándar entre episodios | 69.7 | 80.0 | 105.5 | ídem |
 | Éxito, retorno ≥ 200 | 74.0 % | 76.2 % | 0 % | ídem |
 | Aterrizaje en reposo | 75.4 % | 77.2 % | 0 % | ídem |
 | Aterrizaje en plataforma | 69.0 % | 66.2 % | 0 % | ídem |
@@ -41,7 +41,7 @@ Todos los valores proceden de archivos generados por los experimentos. La column
 
 Prueba pareada por semilla de entrenamiento: t pareada p = 0.642, Wilcoxon p = 1.0. IC 95 % bootstrap de la media de recompensa: DQN 217.6 a 257.5; DDQN 185.4 a 258.0. Fuente: experiments/lunar/results/statistical_tests.json.
 
-**Conclusión admisible:** no hay evidencia de diferencia entre DQN y Double DQN. No debe afirmarse superioridad de ninguno.
+La comparación tiene cinco pares de semillas de entrenamiento y arroja evidencia insuficiente para establecer superioridad o equivalencia. Los desvíos de la primera tabla describen episodios. Los intervalos y las pruebas usan promedios por semilla de entrenamiento.
 
 ### Sesgo de Q por checkpoint
 
@@ -55,7 +55,7 @@ Prueba pareada por semilla de entrenamiento: t pareada p = 0.642, Wilcoxon p = 1
 | 500 | −18.4 | −17.6 |
 | 600 | −24.5 | −25.0 |
 
-Fuente: docs/academic/tablas/tabla_lunar_sesgo_q.csv. En el checkpoint 0 ambos coinciden, +295.6, porque comparten la red inicial; ese valor refleja una red sin entrenar y se excluye de la interpretación.
+Fuente: docs/academic/tablas/tabla_lunar_sesgo_q.csv. En el checkpoint 0 ambos coinciden, +295.6, y corresponden a redes iniciales sin entrenar. Los valores de esta tabla corresponden a sondas con semillas 50 000 a 50 009. El sesgo final de la primera tabla usa las semillas 10 000 a 10 099.
 
 ### Desempeño por checkpoint, 20 episodios greedy
 
@@ -75,16 +75,16 @@ Fuente: experiments/lunar/results/checkpoint_summary.csv.
 ### Hallazgos para la discusión
 
 1. Curvas de aprendizaje prácticamente superpuestas.
-2. Sobreestimación temprana en ambos, subestimación posterior en ambos.
-3. Brecha entre éxito con ε = 0.01 y éxito greedy, por episodios de vuelo suspendido.
-4. Mejor checkpoint en el episodio 400, no en el 600.
+2. Q − G observado positivo en los checkpoints 50 y 100 y negativo a partir del 200. El signo describe las trayectorias muestreadas.
+3. La tasa de éxito durante los últimos 100 episodios de entrenamiento supera a la evaluación greedy del modelo final. Cambian las políticas, las semillas y los checkpoints utilizados. En evaluación, el tiempo agotado es frecuente.
+4. El checkpoint 400 registró las medias más altas entre los puntos observados. La comparación es descriptiva y comparte semillas con la evaluación final.
 5. La semilla 0 de DDQN concentra 43 de sus 52 choques.
 
 ## Reto 5 · PPO vs. (s, S)
 
 ### Diseño
 
-- 3 escenarios de demanda × 3 semillas de PPO, 600 000 pasos cada una.
+- 3 escenarios de demanda × 3 semillas de PPO. Cada modelo completa 602 112 transiciones para un objetivo de 600 000.
 - (s, S) ajustada por búsqueda exhaustiva en 100 escenarios, semillas 10 000 a 10 099.
 - Evaluación en 200 escenarios, semillas 900 000 a 900 199, con demanda e inventario inicial idénticos para todas las políticas.
 - check_env de Stable-Baselines3 y de Gymnasium superados.
@@ -120,14 +120,14 @@ Fuente: experiments/inventory/results/summary_pooled.csv. El nivel de servicio e
 | estable → estable | −100.7 | −107.2 a −94.3 | 2 / 200 | < 0.001 |
 | estacional → estacional | −17.4 | −27.9 a −6.8 | 72 / 200 | < 0.001 |
 | alta → alta | −68.0 | −77.5 a −58.4 | 32 / 200 | < 0.001 |
-| estable → alta | −0.7 | −29.3 a 27.5 | 92 / 200 | no significativa |
+| estable → alta | −0.7 | −29.3 a 27.5 | 92 / 200 | 0.670 |
 | estable → estacional | −57.8 | −68.4 a −46.7 | 36 / 200 | < 0.001 |
 
 Fuente: experiments/inventory/results/statistical_tests.json. Por semilla, en el escenario estacional las semillas 1 y 2 tienen p = 0.055 y p = 0.090 en la t pareada.
 
 PPO como porcentaje del beneficio de (s, S): estable 98.4 %, estacional 99.7 %, alta 99.3 %.
 
-**Conclusión admisible:** PPO se acerca mucho a la política clásica, casi óptima en este modelo, pero no la supera. La diferencia es estadísticamente significativa y económicamente pequeña.
+En los tres escenarios propios, el PPO histórico queda entre 0.3 % y 1.6 % por debajo de la regla calibrada en beneficio medio. Los intervalos y las pruebas están condicionados a los modelos entrenados y reflejan variación entre secuencias de demanda de 60 días. El trabajo compara con una regla estacionaria ajustada por rejilla. La optimalidad del MDP y la estructura interna de la política PPO quedan abiertas.
 
 ## Figuras disponibles
 

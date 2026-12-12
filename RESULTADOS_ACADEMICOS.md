@@ -7,14 +7,16 @@ Versión completa con tablas y figuras: [docs/academic/RESULTADOS_ACADEMICOS.md]
 | Métrica, evaluación greedy | DQN | Double DQN |
 |---|---|---|
 | Retorno medio | 237.1 ± 69.7 | 226.9 ± 80.0 |
-| Aterrizajes | 74.0 % | 76.2 % |
+| Éxito con retorno ≥ 200 | 74.0 % | 76.2 % |
+| Aterrizajes en reposo | 75.4 % | 77.2 % |
+| Aterrizajes dentro de la plataforma | 69.0 % | 66.2 % |
 | Tiempo agotado | 22.4 % | 12.4 % |
 | Choques | 2.2 % | 10.4 % |
 | Sesgo Q final | −26.0 | −20.0 |
 
-- Ninguna diferencia es estadísticamente significativa, Welch p = 0.70, d = −0.26, cinco semillas por algoritmo.
-- Ambas redes sobreestimaron al inicio, entre 20 y 30 puntos en los episodios 50 a 100, y subestimaron después. No se observó la ventaja descrita por van Hasselt et al. en Atari.
-- El mejor checkpoint fue el del episodio 400.
+- Para el retorno final, Welch p = 0.698 y d = −0.26 con cinco semillas de entrenamiento por algoritmo. La evidencia es insuficiente para establecer superioridad o equivalencia.
+- En las sondas, Q − G observado fue positivo en los checkpoints 50 y 100 y negativo desde el 200. El diagnóstico depende de los estados visitados por cada política y de los retornos observados.
+- El episodio 400 obtuvo las medias más altas en la comparación descriptiva de checkpoints sobre 20 semillas por modelo.
 - El agente aleatorio obtuvo −172.7.
 
 ## Reto 5, PPO vs. (s, S)
@@ -25,6 +27,6 @@ Versión completa con tablas y figuras: [docs/academic/RESULTADOS_ACADEMICOS.md]
 | Estacional | (20, 110) | 6172.0 | 6189.4 | 99.7 % |
 | Alta | (30, 110) | 10262.0 | 10330.0 | 99.3 % |
 
-- (s, S) gana en los tres escenarios con diferencias pareadas significativas pero pequeñas.
+- La media de beneficio de (s, S) es mayor en los tres escenarios propios. Las diferencias pareadas son pequeñas en términos relativos y las pruebas están condicionadas a los tres modelos PPO entrenados por escenario.
 - PPO mantiene unas 6 unidades más de inventario en el escenario estable.
-- Al evaluar en demanda alta modelos ajustados para demanda estable, ambos empatan, diferencia −0.7 con IC de −29.3 a 27.5.
+- Con demanda alta y modelos ajustados en demanda estable, la diferencia media de −0.7 tiene un IC de −29.3 a 27.5.

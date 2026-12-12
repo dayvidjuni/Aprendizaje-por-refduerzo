@@ -15,7 +15,7 @@ Toda la simulación ocurre en el backend de Python. La interfaz solo dibuja lo q
 |---|---|
 | LunarLander, evaluación greedy en 100 semillas | DQN 237.1 ± 69.7, Double DQN 226.9 ± 80.0, aleatorio −172.7 |
 | Diferencia DQN vs. Double DQN | no significativa, Welch p = 0.70, d = −0.26, cinco semillas por algoritmo |
-| Sesgo de Q | positivo al inicio en ambos, negativo hacia el final, sin diferencia entre algoritmos |
+| Diagnóstico Q − G observado | positivo en los checkpoints 50 y 100, negativo desde el 200 en las sondas. La comparación final entre algoritmos fue inconcluyente |
 | Inventarios, beneficio PPO / (s, S) | estable 98.4 %, estacional 99.7 %, demanda alta 99.3 % |
 
 Detalle completo en [docs/academic/RESULTADOS_ACADEMICOS.md](docs/academic/RESULTADOS_ACADEMICOS.md) y ensayo en [docs/academic/BORRADOR_ENSAYO.md](docs/academic/BORRADOR_ENSAYO.md).
@@ -24,7 +24,7 @@ Detalle completo en [docs/academic/RESULTADOS_ACADEMICOS.md](docs/academic/RESUL
 
 - Windows 10 u 11
 - Python 3.11, disponible con el lanzador `py`
-- Node.js 20 o superior
+- Node.js 24 LTS
 - Unos 3 GB libres
 
 Versiones usadas: torch 2.15.0 CPU, gymnasium 1.4.0 con Box2D, stable-baselines3 2.9.2, FastAPI, React 19, Vite 8, TypeScript, Plotly, Framer Motion, KaTeX. La lista exacta está en `backend/requirements-lock.txt` y `frontend/package-lock.json`.
@@ -46,7 +46,7 @@ py -3.11 -m venv .venv
 .\.venv\Scripts\pip.exe install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
 .\.venv\Scripts\pip.exe install -r backend\requirements.txt
 cd frontend
-npm install
+npm ci
 npm run build
 cd ..\backend
 ..\.venv\Scripts\python.exe -m uvicorn rl_lab.api.main:app --port 8000
@@ -72,24 +72,16 @@ Si Box2D falla al instalarse, instalar las Microsoft C++ Build Tools y repetir e
 
 ## Reproducir los experimentos
 
-Los resultados ya están incluidos en `experiments/`. Para regenerarlos:
+Los modelos y los resultados publicados están en `experiments/`. Puedes contrastarlos con nuevas inferencias sin escribir en esa carpeta.
 
 ```powershell
-cd backend
-..\.venv\Scripts\python.exe -m rl_lab.lunar.train --algo dqn --seed 0 --episodes 600
-..\.venv\Scripts\python.exe -m rl_lab.lunar.train --algo ddqn --seed 0 --episodes 600
-..\.venv\Scripts\python.exe -m rl_lab.lunar.evaluate
-..\.venv\Scripts\python.exe -m rl_lab.inventory.train_ppo --scenario estable --seed 0
-..\.venv\Scripts\python.exe -m rl_lab.inventory.evaluate
-cd ..
-.\.venv\Scripts\python.exe scripts\run_lunar_all.py
-.\.venv\Scripts\python.exe scripts\run_ppo_all.py
+.\.venv\Scripts\python.exe scripts\verify_experiments.py
 .\.venv\Scripts\python.exe scripts\make_academic_figures.py
 ```
 
-`run_lunar_all.py` lanza las diez corridas de LunarLander en paralelo y `run_ppo_all.py` las nueve de PPO. Si un entrenamiento se interrumpe, al volver a ejecutarlo continúa desde el último estado guardado, cada 25 episodios.
+Desde `backend`, `python -m rl_lab.lunar.evaluate --skip-checkpoints` vuelve a evaluar los modelos finales del clon y conserva las filas intermedias existentes. Para reevaluar los 80 checkpoints se requieren los archivos intermedios de todas las semillas. Se publicaron los de la semilla 0 y los diez finales.
 
-Tiempo aproximado en un i5-12450H: 15 minutos por corrida de LunarLander y 10 por corrida de PPO.
+Para entrenar en un directorio aparte, los módulos `rl_lab.lunar.train` y `rl_lab.inventory.train_ppo` aceptan `--root`. LunarLander guarda el estado de reanudación cada 25 episodios. Los modelos PPO incluidos corresponden al protocolo histórico. El entrenador actual usa el tiempo restante como entrada, termina el episodio al liquidar el inventario y separa las semillas de los entornos vectorizados. Ver [EXPERIMENTS.md](EXPERIMENTS.md).
 
 ## Pruebas
 
@@ -100,7 +92,7 @@ cd ..\frontend
 npm test
 ```
 
-29 pruebas de backend, que incluyen la equivalencia al reanudar, la propiedad del objetivo de Double DQN y `check_env`, y 6 pruebas de interfaz.
+Con la compilación servida en el puerto 8000, `python scripts/verify_browser.py` comprueba las simulaciones y las descargas en Chromium. Para esta prueba instala Playwright con `python -m pip install playwright` y `python -m playwright install chromium` en el mismo entorno.
 
 ## Estructura
 
@@ -116,6 +108,8 @@ scripts/                    instalación, lanzadores y generación de figuras
 ```
 
 Documentos de apoyo: [ARCHITECTURE.md](ARCHITECTURE.md), [EXPERIMENTS.md](EXPERIMENTS.md), [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md), [PROGRESS.md](PROGRESS.md), [GUIA_EXPOSICION.md](GUIA_EXPOSICION.md).
+
+Los hallazgos y el alcance de la verificación están en [AUDITORIA_FINAL.md](AUDITORIA_FINAL.md).
 
 ## Créditos
 

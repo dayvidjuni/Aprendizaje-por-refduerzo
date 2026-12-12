@@ -14,7 +14,7 @@ Estudiamos si un programa puede aprender a decidir solo, por ensayo y error, en 
 
 **Double DQN.** Igual que DQN, salvo un detalle: para el objetivo, la red principal elige la mejor acción del siguiente momento y la red objetivo dice cuánto vale. Así un error optimista de una red no se propaga automáticamente.
 
-**PPO.** El agente del almacén tiene un actor, que propone cuánto pedir con ciertas probabilidades, y un crítico, que estima cuánto vale cada situación. Si una decisión resultó mejor de lo esperado, el actor la hace más probable, pero con un límite del 20 % por actualización para no cambiar bruscamente.
+**PPO.** El actor asigna probabilidades a los pedidos y el crítico estima el valor de cada situación. El objetivo recorta la razón de probabilidades en el término de mejora con ε = 0.2.
 
 **Política (s, S).** Regla de toda la vida: si el inventario baja a s o menos, pide hasta llegar a S. Con nuestros datos: s = 20 y S = 95 en el escenario estable.
 
@@ -24,27 +24,27 @@ DQN: y = r + γ (1 − d) · max_a' Q_objetivo(s', a')
 
 Double DQN: y = r + γ (1 − d) · Q_objetivo(s', argmax_a' Q_política(s', a'))
 
-Idea clave: el máximo de varias estimaciones con ruido es, en promedio, mayor que el verdadero máximo. Double DQN separa quién elige y quién evalúa. Su objetivo nunca es mayor que el de DQN. En la aplicación, Fundamentos, sección 07, hay una calculadora y un experimento con ruido que lo muestran.
+El máximo de estimaciones ruidosas centradas puede dar un valor optimista. Double DQN separa la elección y la evaluación. Con las mismas redes y transición, el objetivo Double DQN es menor o igual al de DQN. Fundamentos, sección 07, contiene una calculadora y una simulación didáctica.
 
-d vale 1 solo si el episodio terminó de verdad, por choque o reposo. Si se cortó por tiempo, d = 0, porque la nave seguiría existiendo.
+d vale 1 ante una terminación por choque, reposo o salida del área. En un truncamiento puro por límite de pasos, d = 0.
 
 ## 4. Los dos MDP
 
 | | LunarLander | Almacén |
 |---|---|---|
-| Estado | posición x, y; velocidades; ángulo; giro; contacto de cada pata | inventario / 150; día de la semana como seno y coseno |
+| Observación | posición, velocidades, ángulo, giro y contacto de cada pata | inventario normalizado, día de la semana y tiempo restante en el entorno actual. El PPO histórico recibe las tres entradas previas |
 | Acciones | nada, lateral izquierdo, principal, lateral derecho | pedir 0, 5, …, 100 |
 | Transición | física Box2D | llega el pedido, demanda Poisson, se vende lo posible |
-| Recompensa | acercarse despacio y recto, +100 reposo, −100 choque, costo de combustible | ventas − compras − costo fijo − almacenamiento − faltantes |
+| Recompensa | acercarse despacio y recto, +100 reposo, −100 choque, costo de combustible | ventas − compras − costo fijo − almacenamiento − faltantes + valor residual el día 60 |
 | Fin | choque, reposo, salida o 1 000 pasos | 60 días |
 | γ | 0.99 | 0.99 |
 
 ## 5. Cómo leer las gráficas
 
 - **Curva de aprendizaje:** media móvil de 100 episodios. Ambas curvas casi se superponen y cruzan 200 hacia el episodio 270.
-- **Sesgo de Q:** encima de cero significa que la red es optimista, debajo, pesimista. Ambas redes fueron optimistas al inicio y pesimistas al final, igual una que otra.
+- **Diagnóstico Q − G observado.** El signo muestra si la predicción supera al retorno descontado observado en los pasos incluidos. Las trayectorias dependen de la política y los episodios truncados dejan una cola sin observar.
 - **Resultados por episodio:** DQN falla sobre todo por quedarse flotando; Double DQN choca más, pero casi todo en una semilla.
-- **Checkpoints:** el mejor momento fue el episodio 400, no el 600.
+- **Checkpoints.** El episodio 400 registró las medias más altas en las 20 semillas observadas por modelo.
 - **PPO vs. (s, S):** barras casi iguales; la diferencia es de 0.3 % a 1.6 % del beneficio.
 - **Diferencia pareada:** histograma de PPO menos (s, S) en los mismos 200 escenarios; casi todo cae un poco a la izquierda de cero.
 
@@ -59,13 +59,13 @@ d vale 1 solo si el episodio terminó de verdad, por choque o reposo. Si se cort
 ## 7. Preguntas difíciles y respuestas
 
 **¿Por qué Double DQN no fue mejor si el artículo dice que sí?**
-El artículo usa juegos de Atari con 18 acciones y 50 millones de pasos. Nosotros, 4 acciones y unos 230 000 pasos. Medimos la sobreestimación directamente contra el retorno real y solo apareció al inicio; después ambas redes subestimaron. Si no hay sobreestimación que corregir, Double DQN no tiene ventaja que mostrar. Nuestro resultado matiza el alcance del artículo, no lo contradice.
+El experimento usa LunarLander con cuatro acciones y unas 230 000 transiciones por modelo. La evidencia es insuficiente para concluir que Double DQN mejora el retorno o reduce el diagnóstico Q − G en estas condiciones.
 
 **¿Cinco semillas no son pocas?**
-Sí, y lo decimos. Por eso no afirmamos que uno sea mejor. Con el efecto observado, d = −0.26, harían falta cientos de semillas para detectarlo. Lo honesto es decir que no hay evidencia de diferencia.
+Son cinco pares de entrenamiento. Los 100 episodios por modelo ayudan a caracterizar cada política y la incertidumbre entre entrenamientos sigue siendo alta.
 
 **¿Por qué el éxito en evaluación, 75 %, es menor que en entrenamiento, más de 90 %?**
-En evaluación quitamos toda la exploración. Sin un mínimo de azar, la política queda a veces atrapada flotando. Es un hallazgo, no un error, y muestra por qué hay que reportar cómo se evaluó.
+La evaluación eliminó la exploración y usó el checkpoint 600 con semillas distintas. El tiempo agotado fue frecuente. Para aislar el efecto de explorar habría que probar el mismo checkpoint y semillas con ambos valores de ε.
 
 **¿Cómo saben que la comparación es justa?**
 Mismos pesos iniciales, mismas condiciones iniciales por episodio, mismos hiperparámetros y mismas semillas de evaluación. En el checkpoint 0 ambos dan exactamente −643.0, lo que confirma que parten del mismo punto.
@@ -74,7 +74,7 @@ Mismos pesos iniciales, mismas condiciones iniciales por episodio, mismos hiperp
 Gymnasium devuelve dos señales. Solo terminated se guarda como fin; un truncamiento por tiempo conserva el valor futuro. Está en agent.py, función step, y lo verifica una prueba.
 
 **¿Por qué PPO pierde contra una regla tan simple?**
-Porque en este modelo esa regla es casi la óptima, lo demostró Scarf en 1960. La pregunta interesante es cuánto se acerca PPO sin saber teoría de inventarios: llega al 98.4 a 99.7 % y descubre por sí solo una regla del mismo tipo. Pierde por guardar unas 6 unidades más de inventario.
+PPO alcanza entre 98.4 % y 99.7 % del beneficio de la regla ajustada. En demanda estable, el PPO evaluado mantiene unas seis unidades más y registra mayores costos de almacenamiento y de pedidos. El resultado es una comparación con la mejor regla de la rejilla.
 
 **¿No le dieron ventaja a (s, S) al ajustarla?**
 Se ajustó con 100 escenarios de calibración distintos de los de evaluación, igual que PPO se entrenó con escenarios propios. Ninguna política vio los escenarios de evaluación.
@@ -86,7 +86,7 @@ Sí, tiene más información, y lo reportamos. Aun así no logró superar a (s, 
 La posición, el ángulo, las patas, la acción y el resultado vienen del entorno real. Las partículas del motor son decorativas, pero solo aparecen cuando la acción real enciende ese motor. En el almacén cada número y cada caja provienen de la simulación del backend.
 
 **¿Por qué reposición inmediata?**
-Es una simplificación pedida por el reto para no complicar el modelo. Está documentada como limitación; con plazo de entrega habría que añadir los pedidos en tránsito al estado.
+Es una simplificación del entorno. Con plazo de entrega habría que añadir al estado los pedidos en tránsito.
 
 **¿Qué harían con más tiempo?**
 Más semillas, entornos con más acciones, selección del mejor modelo por validación, plazos de entrega en el inventario y una (s, S) por día de la semana.
@@ -97,13 +97,13 @@ Más semillas, entornos con más acciones, selección del mejor modelo por valid
 |---|---|---|
 | 0:00–1:00 | Inicio | Propósito, dos retos, todo proviene de experimentos reales |
 | 1:00–2:30 | Fundamentos, secciones 01 y 07 | Ciclo agente entorno; calculadora DQN vs. Double DQN y experimento de ruido |
-| 2:30–4:00 | LunarLander, Evolución | Checkpoint 0: se estrella. 50: flota. 200: a veces aterriza. 600: aterriza. Misma semilla 10000 |
+| 2:30–4:00 | LunarLander, Evolución | DQN con semilla de entorno 10000. Choque en el checkpoint 0, tiempo agotado en 50 y 200, aterrizaje en 300 y 600 |
 | 4:00–5:00 | LunarLander, Comparación | Misma condición inicial para ambos; ejecutar inferencia nueva con otra semilla |
 | 5:00–5:30 | Agente aleatorio | Línea base: −173 de media, 92 % choques |
 | 5:30–6:45 | Resultados, Reto 3 | Tabla 1, curva, sesgo Q; mensaje: no hay diferencia significativa |
 | 6:45–8:30 | Inventarios, PPO vs. (s, S) | Iniciar a 2×, mostrar camión, ventas, faltantes y el desglose de la recompensa |
 | 8:30–9:30 | Resultados, Reto 5 | Diferencias pareadas: PPO 98.4–99.7 % de (s, S), por qué |
-| 9:30–10:00 | Conclusión | Ninguna variante de DQN se impone; PPO se acerca a lo óptimo sin conocer la teoría |
+| 9:30–10:00 | Conclusión | Evidencia inconcluyente entre variantes de DQN. PPO se acerca al beneficio de la regla calibrada |
 
 Antes de exponer: abrir la aplicación con `scripts\iniciar.ps1`, dejar cargadas las pestañas en el navegador y comprobar que el backend responde.
 

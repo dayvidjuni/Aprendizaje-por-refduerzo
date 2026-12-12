@@ -1,29 +1,29 @@
 # Referencias en formato APA 7
 
-Todos los DOI listados se comprobaron el 12 de diciembre de 2026 mediante resolución en https://doi.org, con respuesta de redirección válida. La URL de Stable-Baselines3 se comprobó en el sitio de JMLR. Las obras sin DOI son libros o actas clásicas ampliamente citadas.
+La auditoría del 12 de diciembre de 2026 cotejó títulos y autores con los registros de editoriales, actas y arXiv. Las referencias en teoría de inventarios contextualizan la línea base de reposición y sus supuestos.
 
 | Referencia | Verificación |
 |---|---|
 | Agarwal et al., 2021 | DOI 10.48550/arXiv.2108.13264 resuelto |
-| Bellman, 1957 | libro, sin DOI |
+| Bellman, 1957 | [Ficha bibliográfica](https://obnb.uk/p10293941-dynamic-programming) |
 | Boute et al., 2022 | DOI 10.1016/j.ejor.2021.07.016 resuelto |
 | Gijsbrechts et al., 2022 | DOI 10.1287/msom.2021.1064 resuelto |
 | Henderson et al., 2018 | DOI 10.1609/aaai.v32i1.11694 resuelto |
-| Konda y Tsitsiklis, 2000 | actas NeurIPS, sin DOI |
-| Lin, 1992 | DOI 10.1007/BF00992699 resuelto |
-| Mnih et al., 2015 | DOI 10.1038/nature14236 resuelto |
+| Konda y Tsitsiklis, 2000 | [Actas de la conferencia de 1999](https://papers.neurips.cc/paper_files/paper/1999/file/6449f44a102fde848669bdd9eb6b76fa-Paper.pdf) y [ficha de MIT](https://dspace.mit.edu/entities/publication/de41d9e3-f2ba-4327-bdaa-32014dd235ae) |
+| Lin, 1992 | [Springer](https://link.springer.com/article/10.1007/BF00992699) |
+| Mnih et al., 2015 | [PubMed](https://pubmed.ncbi.nlm.nih.gov/25719670/) |
 | Paszke et al., 2019 | DOI 10.48550/arXiv.1912.01703 resuelto |
-| Puterman, 1994 | libro, sin DOI |
+| Puterman, 1994 | [Wiley](https://onlinelibrary.wiley.com/doi/book/10.1002/9780470316887) |
 | Raffin et al., 2021 | URL JMLR verificada |
-| Scarf, 1960 | capítulo de libro, sin DOI |
+| Scarf, 1960 | [Informe técnico previo en Stanford](https://statistics.stanford.edu/technical-reports/optimality-ss-policies-dynamic-inventory-problem) |
 | Schulman et al., 2016 | DOI 10.48550/arXiv.1506.02438 resuelto |
 | Schulman et al., 2017 | DOI 10.48550/arXiv.1707.06347 resuelto |
-| Sutton y Barto, 2018 | libro, sin DOI |
-| Thrun y Schwartz, 1993 | actas, sin DOI |
+| Sutton y Barto, 2018 | [MIT Press](https://mitpress.mit.edu/9780262039246/reinforcement-learning/) |
+| Thrun y Schwartz, 1993 | [Ficha y manuscrito en Carnegie Mellon](https://publications.ri.cmu.edu/issues-in-using-function-approximation-for-reinforcement-learning) |
 | Towers et al., 2024 | DOI 10.48550/arXiv.2407.17032 resuelto |
-| van Hasselt, 2010 | actas NeurIPS, sin DOI |
+| van Hasselt, 2010 | [Actas NeurIPS](https://proceedings.neurips.cc/paper_files/paper/2010/hash/091d584fced301b442654dd8c23b3fc9-Abstract.html) |
 | van Hasselt et al., 2016 | DOI 10.1609/aaai.v30i1.10295 resuelto |
-| Watkins y Dayan, 1992 | DOI 10.1007/BF00992698 resuelto |
+| Watkins y Dayan, 1992 | [Artículo original](https://www.ece.uvic.ca/~bctill/papers/learning/Watkins_Dayan_1992.pdf) |
 
 Antes de entregar la versión final conviene revisar en la fuente original los números de página de las actas sin DOI.
 
@@ -47,7 +47,7 @@ Mnih, V., Kavukcuoglu, K., Silver, D., Rusu, A. A., Veness, J., Bellemare, M. G.
 
 Paszke, A., Gross, S., Massa, F., Lerer, A., Bradbury, J., Chanan, G., Killeen, T., Lin, Z., Gimelshein, N., Antiga, L., Desmaison, A., Köpf, A., Yang, E., DeVito, Z., Raison, M., Tejani, A., Chilamkurthy, S., Steiner, B., Fang, L., … Chintala, S. (2019). PyTorch: An imperative style, high-performance deep learning library. *Advances in Neural Information Processing Systems, 32*. https://doi.org/10.48550/arXiv.1912.01703
 
-Puterman, M. L. (1994). *Markov decision processes: Discrete stochastic dynamic programming*. Wiley.
+Puterman, M. L. (1994). *Markov decision processes: Discrete stochastic dynamic programming*. Wiley. https://doi.org/10.1002/9780470316887
 
 Raffin, A., Hill, A., Gleave, A., Kanervisto, A., Ernestus, M., & Dormann, N. (2021). Stable-Baselines3: Reliable reinforcement learning implementations. *Journal of Machine Learning Research, 22*(268), 1–8. https://jmlr.org/papers/v22/20-1364.html
 
