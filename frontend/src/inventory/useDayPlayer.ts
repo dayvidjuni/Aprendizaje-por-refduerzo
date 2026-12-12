@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { Phase } from './Warehouse'
 
-export function useDayPlayer(nDays: number, speed: number) {
+export function useDayPlayer(nDays: number, speed: number, episode: unknown) {
   const [day, setDay] = useState(0)
   const [phase, setPhase] = useState<Phase>(0)
   const [playing, setPlaying] = useState(false)
@@ -10,7 +10,7 @@ export function useDayPlayer(nDays: number, speed: number) {
     setDay(0)
     setPhase(0)
     setPlaying(false)
-  }, [nDays])
+  }, [nDays, episode])
 
   useEffect(() => {
     if (!playing) return

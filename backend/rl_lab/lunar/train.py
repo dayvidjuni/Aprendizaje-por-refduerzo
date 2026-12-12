@@ -1,6 +1,7 @@
 import argparse
 import json
 import platform
+import tempfile
 import time
 from pathlib import Path
 
@@ -20,10 +21,20 @@ def run_dir(algo, seed, root=LUNAR_RUNS):
     return Path(root) / f"{algo}_s{seed}"
 
 
+def save_state(data, destination):
+    with tempfile.NamedTemporaryFile(dir=destination.parent, delete=False) as temp:
+        path = Path(temp.name)
+    try:
+        torch.save(data, path)
+        path.replace(destination)
+    finally:
+        path.unlink(missing_ok=True)
+
+
 def save_checkpoint(agent, cfg, out, episode, seed):
     ckpt_dir = out / "checkpoints"
     ckpt_dir.mkdir(parents=True, exist_ok=True)
-    torch.save(
+    save_state(
         {
             "policy": agent.policy.state_dict(),
             "hidden": list(cfg.hidden),
@@ -60,15 +71,32 @@ def train(algo, seed, episodes=None, root=LUNAR_RUNS, resume=True, log_every=10,
     torch.set_num_threads(1)
     out = run_dir(algo, seed, root)
     out.mkdir(parents=True, exist_ok=True)
+    config_path = out / "config.json"
+    state_path = out / "resume_state.pt"
+    done_path = out / "DONE"
+    if resume and config_path.is_file() and (state_path.is_file() or done_path.is_file()):
+        old_config = json.loads(config_path.read_text(encoding="utf-8"))["config"]
+        new_config = cfg.to_dict()
+        if any(old_config.get(key) != value for key, value in new_config.items() if key != "episodes"):
+            raise ValueError("La configuración de la corrida guardada difiere. Usa otro directorio --root.")
+    if resume and done_path.is_file():
+        completed = int(done_path.read_text(encoding="utf-8"))
+        if completed > cfg.episodes:
+            raise ValueError(f"La corrida ya contiene {completed} episodios.")
+        if completed == cfg.episodes:
+            return out
+        if not state_path.is_file():
+            raise ValueError("Para continuar la corrida se necesita resume_state.pt.")
     agent = DQNAgent(cfg, seed)
     env = make_env()
     probe_env = make_env()
     episode_log, probe_log = [], []
     start_episode = 0
     elapsed_before = 0.0
-    state_path = out / "resume_state.pt"
     if resume and state_path.exists():
         s = torch.load(state_path, map_location="cpu", weights_only=False)
+        if s["next_episode"] > cfg.episodes:
+            raise ValueError(f"El estado guardado ya contiene {s['next_episode']} episodios.")
         agent.load_full_state(s["agent"])
         episode_log = s["episodes"]
         probe_log = s["probes"]
@@ -89,7 +117,8 @@ def train(algo, seed, episodes=None, root=LUNAR_RUNS, resume=True, log_every=10,
         "device": "cpu",
         "cpu": platform.processor(),
     }
-    (out / "config.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
+    done_path.unlink(missing_ok=True)
+    config_path.write_text(json.dumps(meta, indent=2), encoding="utf-8")
     t0 = time.perf_counter()
     if start_episode == 0 and 0 in cfg.checkpoints:
         save_checkpoint(agent, cfg, out, 0, seed)
@@ -150,7 +179,7 @@ def train(algo, seed, episodes=None, root=LUNAR_RUNS, resume=True, log_every=10,
             )
         if done_eps % RESUME_EVERY == 0 or done_eps == cfg.episodes:
             write_tables(out, episode_log, probe_log)
-            torch.save(
+            save_state(
                 {
                     "agent": agent.full_state(),
                     "episodes": episode_log,
@@ -161,7 +190,7 @@ def train(algo, seed, episodes=None, root=LUNAR_RUNS, resume=True, log_every=10,
                 state_path,
             )
     write_tables(out, episode_log, probe_log)
-    (out / "DONE").write_text(str(cfg.episodes), encoding="utf-8")
+    done_path.write_text(str(cfg.episodes), encoding="utf-8")
     env.close()
     probe_env.close()
     return out

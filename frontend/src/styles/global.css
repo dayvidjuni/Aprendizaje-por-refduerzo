@@ -115,6 +115,7 @@ button {
 
 .shell {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto 1fr auto;
   min-height: 100vh;
 }
@@ -263,6 +264,12 @@ button {
   margin: 0;
 }
 
+.demand-inputs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(65px, 1fr));
+  gap: 6px;
+}
+
 .grid-2 {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -278,7 +285,7 @@ button {
 @media (max-width: 1000px) {
   .grid-2,
   .grid-3 {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -630,7 +637,7 @@ table.data td.num {
 @media (max-width: 1100px) {
   .viewer,
   .hero {
-    grid-template-columns: 1fr !important;
+    grid-template-columns: minmax(0, 1fr) !important;
   }
 }
 
@@ -640,6 +647,23 @@ table.data td.num {
   }
   .toc {
     position: static !important;
+  }
+}
+
+@media (max-width: 600px) {
+  .page,
+  .topbar-inner,
+  .footer {
+    padding-inline: 16px;
+  }
+  .topbar-inner {
+    gap: 6px;
+  }
+  .page .badge {
+    white-space: normal;
+  }
+  .panel-head {
+    flex-wrap: wrap;
   }
 }
 

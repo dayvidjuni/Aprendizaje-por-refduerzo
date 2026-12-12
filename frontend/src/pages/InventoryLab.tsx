@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { memo, useCallback, useEffect, useMemo, useState } from 'react'
 import { api, fmt, money, pct, type InventoryEpisode } from '../api'
 import { Icon, type IconName } from '../components/Icon'
 import { COLORS, Plot } from '../components/Plot'
@@ -145,10 +145,15 @@ function SingleMode({ cfg }: { cfg: Config }) {
   const [ep, setEp] = useState<InventoryEpisode | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [speed, setSpeed] = useState(1)
-  const p = useDayPlayer(ep?.days.length ?? 0, speed)
+  const p = useDayPlayer(ep?.days.length ?? 0, speed, ep)
   useEffect(() => {
+    let active = true
+    setEp(null)
     setError(null)
-    api.post<InventoryEpisode>('/api/inventory/simulate', requestBody(cfg, policy)).then(setEp).catch((e: Error) => setError(e.message))
+    api.post<InventoryEpisode>('/api/inventory/simulate', requestBody(cfg, policy))
+      .then((next) => { if (active) setEp(next) })
+      .catch((e: Error) => { if (active) setError(e.message) })
+    return () => { active = false }
   }, [cfg, policy])
   const d = ep?.days[p.day]
   return (
@@ -174,7 +179,7 @@ function SingleMode({ cfg }: { cfg: Config }) {
         <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.5fr) minmax(320px, 1fr)', gap: 20 }} className="viewer">
           <div className="panel instrument" style={{ display: 'grid', gap: 12 }}>
             <PhaseStrip phase={p.phase} />
-            <Warehouse day={d} phase={p.phase} capacity={ep.params.capacity} accent={policy === 'PPO' ? COLORS.ppo : COLORS.ss} title={`${DAY_NAMES[d.weekday]} · día ${p.day + 1}`} />
+            <Warehouse day={d} phase={p.phase} capacity={ep.params.capacity} accent={ep.policy === 'PPO' ? COLORS.ppo : COLORS.ss} title={`${DAY_NAMES[d.weekday]} · día ${p.day + 1}`} />
             <Controls p={p} speed={speed} setSpeed={setSpeed} disabled={!ep} />
           </div>
           <div style={{ display: 'grid', gap: 16, alignContent: 'start' }}>
@@ -198,10 +203,16 @@ function CompareMode({ cfg }: { cfg: Config }) {
   const [pair, setPair] = useState<{ PPO: InventoryEpisode; sS: InventoryEpisode } | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [speed, setSpeed] = useState(2)
-  const p = useDayPlayer(pair?.PPO.days.length ?? 0, speed)
+  const p = useDayPlayer(pair?.PPO.days.length ?? 0, speed, pair)
+  const episodes = useMemo(() => pair ? [pair.PPO, pair.sS] : [], [pair])
   useEffect(() => {
+    let active = true
+    setPair(null)
     setError(null)
-    api.post<{ PPO: InventoryEpisode; sS: InventoryEpisode }>('/api/inventory/compare', requestBody(cfg, 'PPO')).then(setPair).catch((e: Error) => setError(e.message))
+    api.post<{ PPO: InventoryEpisode; sS: InventoryEpisode }>('/api/inventory/compare', requestBody(cfg, 'PPO'))
+      .then((next) => { if (active) setPair(next) })
+      .catch((e: Error) => { if (active) setError(e.message) })
+    return () => { active = false }
   }, [cfg])
   if (error) return <ServerError message={error} />
   if (!pair) return <Loading />
@@ -210,7 +221,7 @@ function CompareMode({ cfg }: { cfg: Config }) {
       <p className="muted prose" style={{ margin: 0 }}>
         Los dos almacenes enfrentan la misma secuencia diaria de clientes, generada con la semilla {cfg.seed}, y parten del mismo inventario inicial. Solo cambia la regla que decide cuánto pedir.
       </p>
-      <Warnings ep={pair.PPO} />
+      {episodes.map((ep) => <Warnings key={ep.policy} ep={ep} />)}
       <div className="panel" style={{ display: 'grid', gap: 10 }}>
         <PhaseStrip phase={p.phase} />
         <Controls p={p} speed={speed} setSpeed={setSpeed} disabled={false} />
@@ -231,13 +242,13 @@ function CompareMode({ cfg }: { cfg: Config }) {
           )
         })}
       </div>
-      <EpisodeCharts episodes={[pair.PPO, pair.sS]} />
-      <EpisodeTotals episodes={[pair.PPO, pair.sS]} />
+      <EpisodeCharts episodes={episodes} />
+      <EpisodeTotals episodes={episodes} />
     </div>
   )
 }
 
-function EpisodeCharts({ episodes }: { episodes: InventoryEpisode[] }) {
+const EpisodeCharts = memo(function EpisodeCharts({ episodes }: { episodes: InventoryEpisode[] }) {
   const color = (e: InventoryEpisode) => (e.policy === 'PPO' ? COLORS.ppo : COLORS.ss)
   const name = (e: InventoryEpisode) => (e.policy === 'PPO' ? 'PPO' : '(s, S)')
   const days = episodes[0].days.map((d) => d.day + 1)
@@ -275,7 +286,7 @@ function EpisodeCharts({ episodes }: { episodes: InventoryEpisode[] }) {
       </div>
     </div>
   )
-}
+})
 
 function EpisodeTotals({ episodes }: { episodes: InventoryEpisode[] }) {
   const rows: [string, (e: InventoryEpisode) => string][] = [
@@ -336,9 +347,16 @@ interface InvResults {
 export function InventoryAnalysis({ cfg }: { cfg?: Config }) {
   const { data, error, loading, reload } = useApi<InvResults>('/api/inventory/results')
   const [pair, setPair] = useState<InventoryEpisode[] | null>(null)
+  const [simulationError, setSimulationError] = useState<string | null>(null)
   useEffect(() => {
     if (!cfg) return
-    api.post<{ PPO: InventoryEpisode; sS: InventoryEpisode }>('/api/inventory/compare', requestBody(cfg, 'PPO')).then((r) => setPair([r.PPO, r.sS])).catch(() => setPair(null))
+    let active = true
+    setPair(null)
+    setSimulationError(null)
+    api.post<{ PPO: InventoryEpisode; sS: InventoryEpisode }>('/api/inventory/compare', requestBody(cfg, 'PPO'))
+      .then((r) => { if (active) setPair([r.PPO, r.sS]) })
+      .catch((e: Error) => { if (active) setSimulationError(e.message) })
+    return () => { active = false }
   }, [cfg])
   if (error) return <ServerError message={error} onRetry={reload} />
   if (loading || !data) return <Loading />
@@ -353,13 +371,14 @@ export function InventoryAnalysis({ cfg }: { cfg?: Config }) {
   ]
   return (
     <div style={{ display: 'grid', gap: 20 }}>
+      {simulationError && <ServerError message={simulationError} />}
       {pair && cfg && (
         <>
           <h3 style={{ margin: 0 }}>Episodio actual, semilla {cfg.seed}</h3>
           <EpisodeCharts episodes={pair} />
         </>
       )}
-      <h3 style={{ margin: '8px 0 0' }}>Evaluación estadística, 200 episodios por política y escenario</h3>
+      <h3 style={{ margin: '8px 0 0' }}>Evaluación estadística, 200 semillas de demanda por escenario</h3>
       <div className="grid-2">
         <div className="panel">
           <div className="panel-head">
@@ -451,6 +470,12 @@ function ConfigMode({ cfg, setCfg, info }: { cfg: Config; setCfg: (c: Config) =>
   const sc = info.scenarios.find((s) => s.id === draft.scenario)!
   const changed = ECON.filter((e) => Number(draft[e.key]) !== Number(d[e.key])).map((e) => e.label)
   const lamChanged = draft.lambdas.some((l, i) => l !== sc.lambdas[i])
+  const capacity = Number(d.capacity)
+  const invalid = !Number.isSafeInteger(draft.seed) || draft.seed < 0
+    || draft.lambdas.some((value) => !(value >= 0 && value <= 200))
+    || ECON.some(({ key }) => !Number.isFinite(draft[key] as number) || Number(draft[key]) < 0)
+    || (draft.customSS && (!Number.isInteger(draft.s) || !Number.isInteger(draft.S)
+      || !(0 <= draft.s && draft.s < draft.S && draft.S <= capacity)))
   return (
     <div style={{ display: 'grid', gap: 18 }}>
       <div className="grid-2">
@@ -473,11 +498,11 @@ function ConfigMode({ cfg, setCfg, info }: { cfg: Config; setCfg: (c: Config) =>
             ))}
           </div>
           <div className="eyebrow" style={{ margin: '14px 0 6px' }}>Tasa media λ por día</div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 6 }}>
+          <div className="demand-inputs">
             {draft.lambdas.map((l, i) => (
               <label key={i} className="field">
                 {DAY_NAMES[i].slice(0, 3)}
-                <input type="number" min={0} max={200} value={l} onChange={(e) => setDraft({ ...draft, lambdas: draft.lambdas.map((v, j) => (j === i ? Number(e.target.value) : v)) })} />
+                <input type="number" min={0} max={200} step="any" value={l} onChange={(e) => setDraft({ ...draft, lambdas: draft.lambdas.map((v, j) => (j === i ? Number(e.target.value) : v)) })} />
               </label>
             ))}
           </div>
@@ -487,7 +512,7 @@ function ConfigMode({ cfg, setCfg, info }: { cfg: Config; setCfg: (c: Config) =>
             <h3>Parámetros económicos</h3>
             <span className="eyebrow">u.m. por unidad o por día</span>
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 10 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10 }}>
             {ECON.map((e) => (
               <label key={e.key} className="field">
                 {e.label} <span className="mono" style={{ fontSize: '0.7rem' }}>entrenamiento: {String(d[e.key])}</span>
@@ -496,7 +521,7 @@ function ConfigMode({ cfg, setCfg, info }: { cfg: Config; setCfg: (c: Config) =>
             ))}
             <label className="field">
               Semilla de demanda
-              <input type="number" value={draft.seed} onChange={(e) => setDraft({ ...draft, seed: Number(e.target.value) })} />
+              <input type="number" min={0} value={draft.seed} onChange={(e) => setDraft({ ...draft, seed: Number(e.target.value) })} />
             </label>
             <label className="field">
               Modelo PPO, semilla
@@ -519,11 +544,11 @@ function ConfigMode({ cfg, setCfg, info }: { cfg: Config; setCfg: (c: Config) =>
             <div style={{ display: 'flex', gap: 10, marginTop: 8 }}>
               <label className="field">
                 s, punto de reorden
-                <input type="number" min={0} max={150} value={draft.s} onChange={(e) => setDraft({ ...draft, s: Number(e.target.value) })} />
+                <input type="number" min={0} max={capacity - 1} value={draft.s} onChange={(e) => setDraft({ ...draft, s: Number(e.target.value) })} />
               </label>
               <label className="field">
                 S, nivel objetivo
-                <input type="number" min={1} max={150} value={draft.S} onChange={(e) => setDraft({ ...draft, S: Number(e.target.value) })} />
+                <input type="number" min={1} max={capacity} value={draft.S} onChange={(e) => setDraft({ ...draft, S: Number(e.target.value) })} />
               </label>
             </div>
           )}
@@ -537,8 +562,9 @@ function ConfigMode({ cfg, setCfg, info }: { cfg: Config; setCfg: (c: Config) =>
           </span>
         </div>
       )}
+      {invalid && <div className="notice warn" role="alert">Revisa los costos, la semilla, las tasas entre 0 y 200 y los umbrales enteros 0 ≤ s &lt; S ≤ {capacity}.</div>}
       <div className="controls">
-        <button className="btn accent" onClick={() => setCfg(draft)}>
+        <button className="btn accent" disabled={invalid} onClick={() => setCfg(draft)}>
           <Icon name="check" size={15} /> Aplicar configuración
         </button>
         <button

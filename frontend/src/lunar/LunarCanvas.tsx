@@ -46,6 +46,7 @@ export function LunarCanvas({ episode, index, showTrail = true, height, accent =
   const particles = useRef<Particle[]>([])
   const state = useRef({ index, episode, showTrail, accent })
   const endTime = useRef<number | null>(null)
+  const lastEmission = useRef(-1)
   const sizeRef = useRef({ w: 800, h: 533, dpr: 1 })
   const bg = useRef<HTMLCanvasElement | null>(null)
 
@@ -54,6 +55,7 @@ export function LunarCanvas({ episode, index, showTrail = true, height, accent =
   useEffect(() => {
     particles.current = []
     endTime.current = null
+    lastEmission.current = -1
     bg.current = null
   }, [episode])
 
@@ -242,7 +244,8 @@ export function LunarCanvas({ episode, index, showTrail = true, height, accent =
     const Y = (y: number) => h - y * k
     const u = k / SCALE
     f.legs.forEach(([lx, ly, la], i) => {
-      const sideSign = i === 0 ? -1 : 1
+      // Box2D records the right leg before the left leg.
+      const sideSign = i === 0 ? 1 : -1
       const [tx, ty] = rot(0, 8 / SCALE, la)
       const [bx, by] = rot(sideSign * 12 / SCALE, -6 / SCALE, f.angle)
       g.strokeStyle = '#a59d8c'
@@ -374,7 +377,9 @@ export function LunarCanvas({ episode, index, showTrail = true, height, accent =
       g.stroke()
       g.setLineDash([])
     }
-    if (!done) spawn(f, 2)
+    if (i < lastEmission.current) particles.current = []
+    if (!done && i !== lastEmission.current) spawn(f, 2)
+    lastEmission.current = i
     particles.current = particles.current.filter((p) => p.life < p.max)
     for (const p of particles.current) {
       p.life += dt

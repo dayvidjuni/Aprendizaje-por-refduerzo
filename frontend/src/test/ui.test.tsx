@@ -1,8 +1,10 @@
-import { render, screen } from '@testing-library/react'
+import { act, render, renderHook, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { fmt, money, pct, type InventoryEpisode, type LunarEpisode } from '../api'
 import { ActionIndicator, OutcomeBanner, Telemetry } from '../lunar/Telemetry'
 import { RewardBreakdown, cumulative } from '../inventory/DayPanels'
+import { useDayPlayer } from '../inventory/useDayPlayer'
+import { useEpisodePlayer } from '../lunar/useEpisodePlayer'
 
 const frame = { x: 10, y: 5, angle: 0.1, vx: 0, vy: -1, obs: [0.1, 0.5, 0.2, -0.3, 0.1, 0, 0, 0], legs: [[9, 4, 0], [11, 4, 0]] as [number, number, number][], contact: [true, false], action: 2, q: [1, 2, 3, 4], reward: 1.5, return: 1.5 }
 
@@ -48,5 +50,30 @@ describe('desglose económico', () => {
     const ep = { days: [day, { ...day, day: 1, profit: 10 }] } as unknown as InventoryEpisode
     expect(cumulative(ep, 1, 0).profit).toBe(77)
     expect(cumulative(ep, 1, 3).profit).toBe(87)
+  })
+})
+
+describe('reproducción de trayectorias', () => {
+  it('reinicia una repetición lunar nueva aunque conserve la duración', () => {
+    const { result, rerender } = renderHook(({ id }) => useEpisodePlayer(10, 1, id, false), {
+      initialProps: { id: 1 },
+    })
+    act(() => result.current.seek(10))
+    expect(result.current.done).toBe(true)
+    rerender({ id: 2 })
+    expect(result.current.index).toBe(0)
+  })
+
+  it('reinicia el día y la fase al sustituir la simulación de inventarios', () => {
+    const { result, rerender } = renderHook(({ id }) => useDayPlayer(60, 1, id), {
+      initialProps: { id: 1 },
+    })
+    act(() => result.current.stepDay())
+    act(() => result.current.stepDay())
+    expect(result.current.day).toBe(1)
+    expect(result.current.phase).toBe(3)
+    rerender({ id: 2 })
+    expect(result.current.day).toBe(0)
+    expect(result.current.phase).toBe(0)
   })
 })

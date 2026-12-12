@@ -1,8 +1,20 @@
-import Plotly from 'plotly.js-dist-min'
-import createPlotlyComponent from 'react-plotly.js/factory'
-import type { CSSProperties } from 'react'
+import { lazy, Suspense, type ComponentType, type CSSProperties } from 'react'
 
-const PlotlyComponent = createPlotlyComponent(Plotly)
+interface RendererProps {
+  data: object[]
+  layout: object
+  config: object
+  style: CSSProperties
+  useResizeHandler: boolean
+}
+
+const PlotlyComponent = lazy<ComponentType<RendererProps>>(async () => {
+  const [{ default: Plotly }, { default: createPlotlyComponent }] = await Promise.all([
+    import('plotly.js-basic-dist-min'),
+    import('react-plotly.js/factory'),
+  ])
+  return { default: createPlotlyComponent(Plotly) }
+})
 
 export const COLORS = {
   dqn: '#b5552f',
@@ -47,13 +59,15 @@ export function Plot({ data, layout = {}, height = 340, style, ariaLabel }: Prop
   }
   return (
     <div role="img" aria-label={ariaLabel} style={{ width: '100%', ...style }}>
-      <PlotlyComponent
-        data={data}
-        layout={base}
-        config={{ displaylogo: false, responsive: true, modeBarButtonsToRemove: ['lasso2d', 'select2d', 'autoScale2d'], toImageButtonOptions: { scale: 3 } }}
-        style={{ width: '100%' }}
-        useResizeHandler
-      />
+      <Suspense fallback={<div className="muted" style={{ minHeight: height }}>Cargando gráfica…</div>}>
+        <PlotlyComponent
+          data={data}
+          layout={base}
+          config={{ displaylogo: false, responsive: true, modeBarButtonsToRemove: ['lasso2d', 'select2d', 'autoScale2d'], toImageButtonOptions: { scale: 3 } }}
+          style={{ width: '100%' }}
+          useResizeHandler
+        />
+      </Suspense>
     </div>
   )
 }

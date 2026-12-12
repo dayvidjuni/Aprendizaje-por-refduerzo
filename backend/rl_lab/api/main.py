@@ -7,7 +7,7 @@ import pandas as pd
 import torch
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, PlainTextResponse
+from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -106,18 +106,20 @@ class LunarRunRequest(BaseModel):
     algo: str = Field("dqn", pattern="^(dqn|ddqn|aleatorio)$")
     train_seed: int = 0
     checkpoint: int = 600
-    env_seed: int = 10_000
+    env_seed: int = Field(10_000, ge=0)
 
 
 def lunar_episode(req: LunarRunRequest):
     env = make_env()
-    if req.algo == "aleatorio":
-        r = random_episode(env, req.env_seed, np.random.default_rng(req.env_seed), record=True)
-    else:
-        net = cached_policy(req.algo, req.train_seed, req.checkpoint)
-        r = greedy_episode(net, env, req.env_seed, record=True)
-    r["terrain"] = terrain(env)
-    env.close()
+    try:
+        if req.algo == "aleatorio":
+            r = random_episode(env, req.env_seed, np.random.default_rng(req.env_seed), record=True)
+        else:
+            net = cached_policy(req.algo, req.train_seed, req.checkpoint)
+            r = greedy_episode(net, env, req.env_seed, record=True)
+        r["terrain"] = terrain(env)
+    finally:
+        env.close()
     r.update({"algo": req.algo, "train_seed": req.train_seed if req.algo != "aleatorio" else None,
               "checkpoint": req.checkpoint if req.algo != "aleatorio" else None, "kind": "inferencia"})
     return compact(r)
@@ -131,7 +133,7 @@ def lunar_run(req: LunarRunRequest):
 class LunarCompareRequest(BaseModel):
     train_seed: int = 0
     checkpoint: int = 600
-    env_seed: int = 10_000
+    env_seed: int = Field(10_000, ge=0)
 
 
 @app.post("/api/lunar/compare")
@@ -194,8 +196,9 @@ def lunar_results():
     probe_summary = None
     if probes:
         pdf = pd.concat(probes)
+        pdf["q_matched"] = pdf["mean_g"] + pdf["q_bias"]
         ps = pdf.groupby(["algo", "episode"]).agg(q_bias=("q_bias", "mean"), q_bias_std=("q_bias", "std"),
-                                                     mean_q=("mean_q_taken", "mean"), mean_g=("mean_g", "mean"),
+                                                     mean_q=("q_matched", "mean"), mean_g=("mean_g", "mean"),
                                                      ret=("return", "mean")).reset_index()
         probe_summary = json.loads(ps.to_json(orient="records"))
     return {
@@ -234,15 +237,15 @@ def inventory_scenarios():
 class InventoryRequest(BaseModel):
     scenario: str = "estable"
     policy: str = Field("PPO", pattern="^(PPO|sS)$")
-    seed: int = 900_000
+    seed: int = Field(900_000, ge=0)
     ppo_seed: int = 0
-    s: int | None = None
-    S: int | None = None
-    price: float | None = None
-    unit_cost: float | None = None
-    holding_cost: float | None = None
-    order_cost: float | None = None
-    stockout_penalty: float | None = None
+    s: int | None = Field(None, ge=0)
+    S: int | None = Field(None, ge=0)
+    price: float | None = Field(None, ge=0, allow_inf_nan=False)
+    unit_cost: float | None = Field(None, ge=0, allow_inf_nan=False)
+    holding_cost: float | None = Field(None, ge=0, allow_inf_nan=False)
+    order_cost: float | None = Field(None, ge=0, allow_inf_nan=False)
+    stockout_penalty: float | None = Field(None, ge=0, allow_inf_nan=False)
     lambdas: list[float] | None = None
 
 
@@ -261,7 +264,7 @@ def build_params(req: InventoryRequest):
             setattr(p, f, float(v))
             changes.append({"field": f, "training": getattr(base, f), "current": float(v)})
     if req.lambdas is not None:
-        if len(req.lambdas) != 7 or any(l < 0 or l > 200 for l in req.lambdas):
+        if len(req.lambdas) != 7 or any(not 0 <= l <= 200 for l in req.lambdas):
             raise HTTPException(400, "Se requieren 7 tasas de demanda entre 0 y 200")
         if list(map(float, req.lambdas)) != list(map(float, base.lambdas)):
             p.lambdas = [float(l) for l in req.lambdas]
@@ -279,6 +282,8 @@ def inventory_episode(req: InventoryRequest, policy_name: str):
         pol = PPOPolicy(cached_ppo(req.scenario, req.ppo_seed))
         detail = {"model": f"PPO entrenado en '{req.scenario}', semilla {req.ppo_seed}"}
     else:
+        if (req.s is None) != (req.S is None):
+            raise HTTPException(400, "Indica ambos umbrales s y S")
         if req.s is not None and req.S is not None:
             s, S = req.s, req.S
             origin = "definido por el usuario"
@@ -287,8 +292,8 @@ def inventory_episode(req: InventoryRequest, policy_name: str):
             origin = "ajustado con semillas de calibración"
         else:
             raise HTTPException(409, "La política (s, S) aún no ha sido ajustada")
-        if S <= s:
-            raise HTTPException(400, "S debe ser mayor que s")
+        if not s < S <= p.capacity:
+            raise HTTPException(400, f"Los umbrales deben cumplir 0 ≤ s < S ≤ {p.capacity}")
         pol = SSPolicy(s, S)
         detail = {"s": s, "S": S, "origin": origin}
     r = run_episode(pol, env, req.seed, record=True)
@@ -349,12 +354,5 @@ def export_csv(name: str):
 
 
 DIST = ROOT / "frontend" / "dist"
-if DIST.exists():
-    app.mount("/assets", StaticFiles(directory=DIST / "assets"), name="assets")
-
-    @app.get("/{full_path:path}")
-    def spa(full_path: str):
-        f = DIST / full_path
-        if full_path and f.is_file():
-            return FileResponse(f)
-        return FileResponse(DIST / "index.html")
+if (DIST / "index.html").is_file():
+    app.mount("/", StaticFiles(directory=DIST, html=True), name="frontend")

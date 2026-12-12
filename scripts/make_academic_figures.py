@@ -59,6 +59,7 @@ def probes():
         d = pd.read_csv(f)
         algo, seed = f.parent.name.rsplit("_s", 1)
         d["algo"], d["train_seed"] = algo, int(seed)
+        d["q_matched"] = d["mean_g"] + d["q_bias"]
         rows.append(d)
     return pd.concat(rows, ignore_index=True)
 
@@ -93,7 +94,7 @@ def lunar_figures():
     save(fig, "fig02_curvas_por_semilla")
 
     pr = probes()
-    g = pr.groupby(["algo", "episode"]).agg(bias=("q_bias", "mean"), sd=("q_bias", "std"), q=("mean_q_taken", "mean"), G=("mean_g", "mean")).reset_index()
+    g = pr.groupby(["algo", "episode"]).agg(bias=("q_bias", "mean"), sd=("q_bias", "std"), q=("q_matched", "mean"), G=("mean_g", "mean")).reset_index()
     fig, axes = plt.subplots(1, 2, figsize=(10, 3.8))
     for a in ("dqn", "ddqn"):
         s = g[(g.algo == a) & (g.episode > 0)]
@@ -103,7 +104,7 @@ def lunar_figures():
         axes[1].plot(s.episode, s.G, color=C[a], marker="o", mfc="white", ls="--", lw=2, label=f"{NAME[a]}, retorno observado")
     axes[0].axhline(0, color="#55534a", lw=1)
     axes[0].set(xlabel="Checkpoint, episodio", ylabel="Q predicho − retorno observado", title="a) Sesgo medio de Q")
-    axes[1].set(xlabel="Checkpoint, episodio", ylabel="Valor medio por estado", title="b) Q predicho y retorno descontado")
+    axes[1].set(xlabel="Checkpoint, episodio", ylabel="Media por episodio en los mismos pasos", title="b) Q predicho y retorno descontado")
     axes[0].legend()
     axes[1].legend(fontsize=8)
     save(fig, "fig03_sesgo_q")
@@ -271,7 +272,7 @@ def tables():
     pd.read_csv(LUNAR / "results" / "training_summary.csv").round(2).to_csv(TAB / "tabla_lunar_entrenamiento.csv", index=False)
     pd.read_csv(LUNAR / "results" / "checkpoint_summary.csv").round(3).to_csv(TAB / "tabla_lunar_checkpoints.csv", index=False)
     pr = probes()
-    pr.groupby(["algo", "episode"]).agg(q_bias=("q_bias", "mean"), q_bias_sd=("q_bias", "std"), q_pred=("mean_q_taken", "mean"), g_obs=("mean_g", "mean"), q0=("q0", "mean"), g0=("g0", "mean")).round(2).reset_index().to_csv(TAB / "tabla_lunar_sesgo_q.csv", index=False)
+    pr.groupby(["algo", "episode"]).agg(q_bias=("q_bias", "mean"), q_bias_sd=("q_bias", "std"), q_pred=("q_matched", "mean"), g_obs=("mean_g", "mean"), q0=("q0", "mean"), g0=("g0", "mean")).round(2).reset_index().to_csv(TAB / "tabla_lunar_sesgo_q.csv", index=False)
     s = pd.read_csv(INV / "results" / "summary_by_policy.csv")
     s.round(2).to_csv(TAB / "tabla_inventario_por_politica.csv", index=False)
     tests = json.loads((INV / "results" / "statistical_tests.json").read_text(encoding="utf-8"))

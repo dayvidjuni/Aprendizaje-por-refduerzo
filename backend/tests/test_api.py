@@ -55,3 +55,30 @@ def test_inventory_rejects_invalid_ss():
 
 def test_export_unknown_is_404():
     assert client.get("/api/export/no_existe.csv").status_code == 404
+
+
+@pytest.mark.parametrize(("path", "body", "code"), [
+    ("/api/lunar/run", {"algo": "aleatorio", "env_seed": -1}, 422),
+    ("/api/lunar/compare", {"env_seed": -1}, 422),
+    ("/api/inventory/simulate", {"seed": -1}, 422),
+    ("/api/inventory/simulate", {"price": -1}, 422),
+    ("/api/inventory/simulate", {"policy": "sS", "s": 20}, 400),
+    ("/api/inventory/simulate", {"policy": "sS", "s": 20, "S": 151}, 400),
+])
+def test_invalid_experiment_parameters_return_client_errors(path, body, code):
+    assert client.post(path, json=body).status_code == code
+
+
+def test_q_chart_uses_the_same_steps_for_q_and_g():
+    probes = client.get("/api/lunar/results").json()["probes"]
+    assert probes
+    for point in probes:
+        assert point["mean_q"] - point["mean_g"] == pytest.approx(point["q_bias"], abs=1e-8)
+
+
+def test_lunar_recorded_and_live_replay_match():
+    saved = client.get("/api/lunar/replays/dqn_ep600_seed10000").json()
+    live = client.post("/api/lunar/run", json={"env_seed": 10000}).json()
+    assert live["frames"] == saved["frames"]
+    assert live["final"] == saved["final"]
+    assert live["terrain"] == saved["terrain"]

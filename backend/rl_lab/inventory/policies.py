@@ -1,6 +1,3 @@
-import json
-from pathlib import Path
-
 import numpy as np
 
 from rl_lab.inventory.env import InventoryEnv, InventoryParams
@@ -31,8 +28,12 @@ class PPOPolicy:
 
     def __init__(self, model):
         self.model = model
+        self.observation_size = model.observation_space.shape[0]
 
     def __call__(self, env, obs):
+        # Published models predate the remaining-time feature.
+        if self.observation_size == 3:
+            obs = obs[:3]
         a, _ = self.model.predict(obs, deterministic=True)
         return int(a)
 

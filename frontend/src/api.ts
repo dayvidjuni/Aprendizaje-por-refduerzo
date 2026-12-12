@@ -37,9 +37,9 @@ export interface LunarEpisode {
   checkpoint: number | null
   train_seed: number | null
   kind: 'registrado' | 'inferencia'
-  q_bias?: number
+  q_bias?: number | null
   mean_q_taken?: number
-  mean_g?: number
+  mean_g?: number | null
 }
 
 export interface InventoryDay {
@@ -114,7 +114,10 @@ async function handle<T>(r: Response): Promise<T> {
     let msg = `Error ${r.status}`
     try {
       const j = await r.json()
-      if (j.detail) msg = typeof j.detail === 'string' ? j.detail : JSON.stringify(j.detail)
+      if (typeof j.detail === 'string') msg = j.detail
+      if (Array.isArray(j.detail)) {
+        msg = j.detail.map((entry: { loc: string[]; msg: string }) => `${entry.loc.at(-1)}: ${entry.msg}`).join(' · ')
+      }
     } catch {
       msg = `${msg}: ${r.statusText}`
     }

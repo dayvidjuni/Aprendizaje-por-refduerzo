@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { ALGO_LABEL, api, fmt, type LunarEpisode } from '../api'
 import { Icon, type IconName } from '../components/Icon'
 import { Loading, Pending, ServerError } from '../components/Status'
@@ -39,30 +39,34 @@ function useEpisode() {
   const [ep, setEp] = useState<LunarEpisode | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const requestId = useRef(0)
   const run = useCallback(async (fn: () => Promise<LunarEpisode>) => {
+    const id = ++requestId.current
     setLoading(true)
+    setEp(null)
     setError(null)
     try {
-      setEp(await fn())
+      const next = await fn()
+      if (id === requestId.current) setEp(next)
     } catch (e) {
-      setError((e as Error).message)
+      if (id === requestId.current) setError((e as Error).message)
     } finally {
-      setLoading(false)
+      if (id === requestId.current) setLoading(false)
     }
   }, [])
-  return { ep, setEp, loading, error, run }
+  return { ep, loading, error, run }
 }
 
 function Viewer({ ep, title, accent, tall = true }: { ep: LunarEpisode | null; title?: string; accent?: string; tall?: boolean }) {
   const [speed, setSpeed] = useState(1)
-  const p = useEpisodePlayer(ep?.frames.length ?? 0, speed)
+  const p = useEpisodePlayer(ep?.frames.length ?? 0, speed, ep)
   const f = ep ? frameAt(ep, p.index) : null
   return (
     <div style={{ display: 'grid', gridTemplateColumns: tall ? 'minmax(0, 1fr) 330px' : '1fr', gap: 20 }} className="viewer">
       <div style={{ display: 'grid', gap: 12 }}>
         {title && <div className="eyebrow">{title}</div>}
-        <LunarCanvas episode={ep} index={p.index} accent={accent} />
         <PlaybackBar playing={p.playing} onPlay={p.play} onPause={p.pause} onReset={p.reset} speed={speed} onSpeed={setSpeed} index={p.index} length={ep?.frames.length ?? 0} onSeek={p.seek} />
+        <LunarCanvas episode={ep} index={p.index} accent={accent} />
       </div>
       {ep && f && (
         <div style={{ display: 'grid', gap: 14, alignContent: 'start' }}>
@@ -79,7 +83,9 @@ function Viewer({ ep, title, accent, tall = true }: { ep: LunarEpisode | null; t
           <Telemetry ep={ep} index={p.index} />
           <div>
             <div className="eyebrow" style={{ marginBottom: 6 }}>Valores Q estimados por la red</div>
-            <QBars q={f.q} action={p.index >= ep.frames.length ? null : f.action} />
+            {p.done && ep.algo !== 'aleatorio'
+              ? <p className="muted">Episodio finalizado.</p>
+              : <QBars q={f.q} action={f.action} />}
           </div>
         </div>
       )}
@@ -146,13 +152,12 @@ function CompareMode() {
   const [pair, setPair] = useState<Record<string, LunarEpisode> | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [nonce, setNonce] = useState(0)
   const launch = useCallback(async () => {
     setLoading(true)
+    setPair(null)
     setError(null)
     try {
       setPair(await api.post<Record<string, LunarEpisode>>('/api/lunar/compare', { train_seed: trainSeed, checkpoint: ck, env_seed: seed }))
-      setNonce((n) => n + 1)
     } catch (e) {
       setError((e as Error).message)
     } finally {
@@ -195,48 +200,54 @@ function CompareMode() {
         <button className="btn accent" onClick={launch} disabled={loading}>
           {loading ? <span className="spinner" /> : <Icon name="compare" size={15} />} Ejecutar comparación
         </button>
-        <button className="btn ghost" onClick={() => setNonce((n) => n + 1)} disabled={!pair}>
-          <Icon name="reset" size={15} /> Reiniciar ambas
-        </button>
       </div>
       {error && <ServerError message={error} />}
-      {pair && (
-        <div className="grid-2" key={nonce}>
-          {(['dqn', 'ddqn'] as const).map((a) => (
-            <div className="panel instrument" key={a}>
-              <CompareCell ep={pair[a]} />
-            </div>
-          ))}
-        </div>
-      )}
+      {loading && <Loading />}
+      {pair && <ComparePlayback episodes={pair} order={['dqn', 'ddqn']} />}
     </div>
   )
 }
 
-function CompareCell({ ep }: { ep: LunarEpisode }) {
+function ComparePlayback({ episodes, order }: { episodes: Record<string, LunarEpisode>; order: string[] }) {
   const [speed, setSpeed] = useState(1)
-  const p = useEpisodePlayer(ep.frames.length, speed)
+  const length = Math.max(...order.map((algo) => episodes[algo].frames.length))
+  const p = useEpisodePlayer(length, speed, episodes)
+  return (
+    <>
+      <PlaybackBar playing={p.playing} onPlay={p.play} onPause={p.pause} onReset={p.reset} speed={speed} onSpeed={setSpeed} index={p.index} length={length} onSeek={p.seek} />
+      <div className="grid-2">
+        {order.map((algo) => <div className="panel instrument" key={algo}><CompareCell ep={episodes[algo]} index={p.index} /></div>)}
+      </div>
+    </>
+  )
+}
+
+function CompareCell({ ep, index }: { ep: LunarEpisode; index: number }) {
+  const accent = ep.algo === 'dqn' ? COLORS.dqn : ep.algo === 'ddqn' ? COLORS.ddqn : COLORS.random
   return (
     <div style={{ display: 'grid', gap: 12 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-        <h3 style={{ margin: 0, color: ep.algo === 'dqn' ? COLORS.dqn : COLORS.ddqn }}>{ALGO_LABEL[ep.algo]}</h3>
+        <h3 style={{ margin: 0, color: accent }}>{ALGO_LABEL[ep.algo]}</h3>
         <KindBadge kind={ep.kind} />
       </div>
-      <LunarCanvas episode={ep} index={p.index} accent={ep.algo === 'dqn' ? COLORS.dqn : COLORS.ddqn} />
-      <PlaybackBar playing={p.playing} onPlay={p.play} onPause={p.pause} onReset={p.reset} speed={speed} onSpeed={setSpeed} index={p.index} length={ep.frames.length} onSeek={p.seek} />
-      <Telemetry ep={ep} index={p.index} />
+      <LunarCanvas episode={ep} index={index} accent={accent} />
+      <Telemetry ep={ep} index={index} />
     </div>
   )
 }
 
 function RandomMode() {
   const [seed, setSeed] = useState(10000)
-  const [pair, setPair] = useState<[LunarEpisode, LunarEpisode] | null>(null)
+  const [pair, setPair] = useState<Record<string, LunarEpisode> | null>(null)
   const [error, setError] = useState<string | null>(null)
   useEffect(() => {
+    let active = true
+    setPair(null)
+    setError(null)
     Promise.all([api.get<LunarEpisode>(`/api/lunar/replays/aleatorio_seed${seed}`), api.get<LunarEpisode>(`/api/lunar/replays/dqn_ep600_seed${seed}`)])
-      .then((r) => setPair(r))
-      .catch((e: Error) => setError(e.message))
+      .then(([aleatorio, dqn]) => { if (active) setPair({ aleatorio, dqn }) })
+      .catch((e: Error) => { if (active) setError(e.message) })
+    return () => { active = false }
   }, [seed])
   return (
     <div style={{ display: 'grid', gap: 18 }}>
@@ -256,15 +267,8 @@ function RandomMode() {
         </label>
       </div>
       {error && <ServerError message={error} />}
-      {pair && (
-        <div className="grid-2">
-          {pair.map((ep) => (
-            <div className="panel instrument" key={ep.algo}>
-              <CompareCell ep={ep} />
-            </div>
-          ))}
-        </div>
-      )}
+      {!pair && !error && <Loading />}
+      {pair && <ComparePlayback episodes={pair} order={['aleatorio', 'dqn']} />}
     </div>
   )
 }
@@ -412,7 +416,7 @@ export function LunarAnalysis() {
         </div>
         <div className="panel">
           <div className="panel-head">
-            <h3>Sesgo de Q frente al retorno real</h3>
+            <h3>Q estimado frente al retorno observado</h3>
             <span className="eyebrow">10 episodios de sondeo por checkpoint</span>
           </div>
           {data.probes ? <QBiasChart probes={data.probes} /> : <Pending>Sin sondeos disponibles.</Pending>}

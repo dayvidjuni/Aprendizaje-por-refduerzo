@@ -5,7 +5,6 @@ import time
 from pathlib import Path
 
 import gymnasium as gym
-import numpy as np
 import pandas as pd
 import stable_baselines3 as sb3
 import torch
@@ -58,14 +57,11 @@ class EpisodeLogger(BaseCallback):
         return True
 
 
-def make_env_fn(scenario, seed, rank, scale):
+def make_env_fn(scenario, scale):
     def _f():
         env = InventoryEnv(InventoryParams(scenario=scenario))
         env = ScaledReward(env, scale)
-        env = Monitor(env)
-        env.reset(seed=seed * 1000 + rank)
-        env.action_space.seed(seed * 1000 + rank)
-        return env
+        return Monitor(env)
 
     return _f
 
@@ -75,10 +71,11 @@ def train(scenario, seed, out_root=INVENTORY_DIR / "ppo", total_timesteps=None):
     if total_timesteps:
         cfg["total_timesteps"] = total_timesteps
     torch.set_num_threads(1)
-    check_env(InventoryEnv(InventoryParams(scenario=scenario)), warn=True)
+    params = InventoryParams(scenario=scenario)
+    check_env(InventoryEnv(params), warn=True)
     out = Path(out_root) / f"{scenario}_s{seed}"
     out.mkdir(parents=True, exist_ok=True)
-    venv = DummyVecEnv([make_env_fn(scenario, seed, i, cfg["reward_scale"]) for i in range(cfg["n_envs"])])
+    venv = DummyVecEnv([make_env_fn(scenario, cfg["reward_scale"]) for _ in range(cfg["n_envs"])])
     model = PPO(
         "MlpPolicy",
         venv,
@@ -97,6 +94,8 @@ def train(scenario, seed, out_root=INVENTORY_DIR / "ppo", total_timesteps=None):
         device="cpu",
         verbose=0,
     )
+    # PPO's constructor seeds the vector environment; set the intended seeds after it.
+    env_seeds = venv.seed(seed * 1000)
     cb = EpisodeLogger(cfg["reward_scale"])
     t0 = time.perf_counter()
     model.learn(total_timesteps=cfg["total_timesteps"], callback=cb)
@@ -107,7 +106,11 @@ def train(scenario, seed, out_root=INVENTORY_DIR / "ppo", total_timesteps=None):
         "scenario": scenario,
         "seed": seed,
         "config": cfg,
-        "params": InventoryParams(scenario=scenario).to_dict(),
+        "actual_timesteps": model.num_timesteps,
+        "env_seeds": env_seeds,
+        "observation": ["inventory_fraction", "weekday_sin", "weekday_cos", "remaining_fraction"],
+        "horizon_terminated": True,
+        "params": params.to_dict(),
         "train_seconds": elapsed,
         "stable_baselines3": sb3.__version__,
         "torch": torch.__version__,
@@ -124,8 +127,9 @@ def main():
     p.add_argument("--scenario", default="estable")
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--timesteps", type=int, default=None)
+    p.add_argument("--root", type=Path, default=INVENTORY_DIR / "ppo")
     a = p.parse_args()
-    out = train(a.scenario, a.seed, total_timesteps=a.timesteps)
+    out = train(a.scenario, a.seed, out_root=a.root, total_timesteps=a.timesteps)
     print(f"guardado en {out}", flush=True)
 
 

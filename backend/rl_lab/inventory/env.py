@@ -88,8 +88,8 @@ class InventoryEnv(gym.Env):
         self.n_actions = params.max_order // params.order_step + 1
         self.action_space = spaces.Discrete(self.n_actions)
         self.observation_space = spaces.Box(
-            low=np.array([0.0, -1.0, -1.0], dtype=np.float32),
-            high=np.array([1.0, 1.0, 1.0], dtype=np.float32),
+            low=np.array([0.0, -1.0, -1.0, 0.0], dtype=np.float32),
+            high=np.ones(4, dtype=np.float32),
             dtype=np.float32,
         )
         self.inventory = 0
@@ -110,7 +110,8 @@ class InventoryEnv(gym.Env):
         d = self.day_of_week()
         ang = 2 * np.pi * d / 7
         return np.array(
-            [self.inventory / self.p.capacity, np.sin(ang), np.cos(ang)], dtype=np.float32
+            [self.inventory / self.p.capacity, np.sin(ang), np.cos(ang), (self.p.horizon - self.t) / self.p.horizon],
+            dtype=np.float32,
         )
 
     def reset(self, *, seed=None, options=None):
@@ -118,17 +119,28 @@ class InventoryEnv(gym.Env):
         options = options or {}
         lam = np.array([self.p.lambdas[t % 7] for t in range(self.p.horizon)], dtype=np.float64)
         if "demand" in options:
-            self.demand = np.asarray(options["demand"], dtype=np.int64)[: self.p.horizon]
+            demand = np.asarray(options["demand"])
+            if (demand.shape != (self.p.horizon,) or not np.issubdtype(demand.dtype, np.integer)
+                    or np.any(demand < 0) or np.any(demand > np.iinfo(np.int64).max)):
+                raise ValueError("La demanda debe contener un entero no negativo por día")
+            self.demand = demand.astype(np.int64)
         else:
             self.demand = self.np_random.poisson(lam).astype(np.int64)
         if "initial_inventory" in options:
-            self.inventory = int(options["initial_inventory"])
+            initial = options["initial_inventory"]
+            if not isinstance(initial, (int, np.integer)) or not 0 <= initial <= self.p.capacity:
+                raise ValueError("El inventario inicial debe ser un entero entre cero y la capacidad")
+            self.inventory = int(initial)
         else:
             self.inventory = int(self.np_random.integers(self.p.initial_min, self.p.initial_max + 1))
         self.t = 0
         return self._obs(), {"day": 0, "inventory": self.inventory}
 
     def step(self, action):
+        if self.t >= self.p.horizon:
+            raise gym.error.ResetNeeded("Se debe reiniciar el entorno al cerrar el horizonte")
+        if not self.action_space.contains(action):
+            raise ValueError("La acción no pertenece al espacio de pedidos")
         qty = self.action_to_qty(action)
         last = self.t == self.p.horizon - 1
         info = day_economics(self.inventory, qty, int(self.demand[self.t]), self.p, last)
@@ -137,8 +149,7 @@ class InventoryEnv(gym.Env):
         info["expected_demand"] = float(self.p.lambdas[self.day_of_week()])
         self.inventory = info["inventory_end"]
         self.t += 1
-        truncated = self.t >= self.p.horizon
-        return self._obs(), float(info["profit"]), False, truncated, info
+        return self._obs(), float(info["profit"]), last, False, info
 
 
 class ScaledReward(gym.RewardWrapper):

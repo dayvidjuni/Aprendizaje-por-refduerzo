@@ -1,9 +1,11 @@
 import numpy as np
 import pandas as pd
+import pytest
 import torch
 
 from rl_lab.lunar.agent import DQNAgent, DQNConfig, QNetwork, ReplayBuffer, td_target
 from rl_lab.lunar.common import discounted_returns, greedy_episode, make_env, terrain
+from rl_lab.lunar.evaluate import compact, merge_checkpoint_rows
 from rl_lab.lunar.train import train
 
 
@@ -71,6 +73,21 @@ def test_discounted_returns():
     assert np.allclose(g, [1.75, 1.5, 1.0])
 
 
+def test_missing_diagnostic_is_json_null():
+    assert compact({"q_bias": np.float64("nan"), "return": 1.234567}) == {"q_bias": None, "return": 1.2346}
+
+
+def test_final_reevaluation_preserves_intermediate_checkpoint_rows(tmp_path):
+    path = tmp_path / "checkpoint_eval_episodes.csv"
+    previous = pd.DataFrame({"algo": ["dqn"] * 3, "train_seed": [0, 0, 1],
+                             "checkpoint": [50, 600, 50], "return": [1, 2, 3]})
+    previous.to_csv(path, index=False)
+    final = pd.DataFrame({"algo": ["dqn"], "train_seed": [0], "checkpoint": [600], "return": [4]})
+    merged = merge_checkpoint_rows(final, path, keep_intermediate=True)
+    assert list(merged["checkpoint"]) == [600, 50]
+    assert list(merged["return"]) == [4, 1]
+
+
 def test_greedy_episode_is_reproducible_and_recorded():
     torch.manual_seed(0)
     net = QNetwork()
@@ -100,3 +117,9 @@ def test_training_resume_matches_uninterrupted(tmp_path):
     assert len(a) == len(b) == 4
     assert np.allclose(a["return"], b["return"])
     assert (resumed / "checkpoints" / "ep004.pt").exists()
+    with pytest.raises(ValueError, match="ya contiene"):
+        train("ddqn", 3, episodes=3, root=tmp_path / "b", overrides=over)
+    (resumed / "resume_state.pt").unlink()
+    assert train("ddqn", 3, episodes=4, root=tmp_path / "b", overrides=over) == resumed
+    with pytest.raises(ValueError, match="resume_state.pt"):
+        train("ddqn", 3, episodes=5, root=tmp_path / "b", overrides=over)

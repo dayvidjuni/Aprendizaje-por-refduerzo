@@ -1,4 +1,4 @@
-from dataclasses import dataclass, asdict, field
+from dataclasses import asdict, dataclass
 
 import numpy as np
 import torch
@@ -190,7 +190,7 @@ class DQNAgent:
 
 
 def load_policy(path, hidden=(256, 256)):
-    data = torch.load(path, map_location="cpu", weights_only=False)
+    data = torch.load(path, map_location="cpu", weights_only=True)
     net = QNetwork(8, 4, tuple(data.get("hidden", hidden)))
     net.load_state_dict(data["policy"])
     net.eval()

@@ -67,16 +67,16 @@ export function Telemetry({ ep, index, compact = false }: { ep: LunarEpisode; in
   const done = index >= ep.frames.length
   const ret = done ? ep.return : index > 0 ? ep.frames[index - 1].return ?? 0 : 0
   const lastReward = index > 0 ? ep.frames[Math.min(index, ep.frames.length) - 1].reward ?? 0 : 0
-  const speed = Math.hypot(f.obs[2], f.obs[3])
+  const speed = Math.hypot(f.vx, f.vy)
   const items: [string, string][] = [
     ['Paso', `${Math.min(index, ep.length)} / ${ep.length}`],
     ['Retorno', fmt(ret, 1)],
     ['Recompensa paso', fmt(lastReward, 2)],
     ['Posición x', fmt(f.obs[0], 2)],
     ['Altura y', fmt(f.obs[1], 2)],
-    ['Velocidad', fmt(speed, 2)],
+    ['Velocidad (m/s)', fmt(speed, 2)],
     ['Inclinación', `${fmt((f.angle * 180) / Math.PI, 1)}°`],
-    ['Patas', `${f.contact[0] ? 'I' : '·'} ${f.contact[1] ? 'D' : '·'}`],
+    ['Patas', `${f.contact[1] ? 'I' : '·'} ${f.contact[0] ? 'D' : '·'}`],
   ]
   return (
     <div style={{ display: 'grid', gap: 12 }}>
@@ -103,7 +103,7 @@ export function OutcomeBanner({ ep }: { ep: LunarEpisode }) {
       <div>
         <strong>{OUTCOME_LABEL[ep.outcome]}</strong>
         {good && (ep.on_pad ? ' dentro de la plataforma' : ' fuera de la plataforma')} · retorno {fmt(ep.return, 1)} en {ep.length} pasos
-        {ep.success ? ' · supera el umbral de 200 puntos' : ' · no alcanza el umbral de 200 puntos'}
+        {ep.success ? ' · alcanza el umbral de 200 puntos' : ' · no alcanza el umbral de 200 puntos'}
       </div>
     </div>
   )

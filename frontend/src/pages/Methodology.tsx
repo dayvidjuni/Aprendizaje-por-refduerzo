@@ -17,7 +17,7 @@ const LUNAR_HP: [string, string, string][] = [
 ]
 
 const PPO_HP: [string, string][] = [
-  ['Pasos de entrenamiento', '600 000, unos 10 000 episodios de 60 días'],
+  ['Pasos de entrenamiento histórico', '600 000 solicitados, 602 112 reales'],
   ['Entornos paralelos', '8'],
   ['Pasos por entorno y actualización', '512'],
   ['Tamaño de minilote y épocas', '256 y 10'],
@@ -57,7 +57,7 @@ export default function Methodology() {
             </p>
             <Tex block>{'\\text{sesgo} = \\frac{1}{N}\\sum_t \\left[Q_\\theta(s_t, a_t) - G_t\\right], \\quad G_t = \\sum_{k \\ge 0} \\gamma^k r_{t+k+1}'}</Tex>
             <p>
-              En episodios truncados se excluyen los últimos 300 pasos, porque su retorno observado está incompleto. Un Q promedio más bajo no demuestra por sí solo menos sesgo; por eso se compara siempre contra el retorno observado.
+              En episodios truncados se excluyen los últimos 300 pasos del promedio. Las recompensas observadas hasta el corte entran en el retorno descontado. La diferencia Q − G describe los estados visitados por cada política y depende de la cola sin observar.
             </p>
             <h3>Evaluación</h3>
             <p>
@@ -99,16 +99,17 @@ export default function Methodology() {
           <div className="prose">
             <p>Cada día ocurre la misma secuencia de eventos, definida explícitamente:</p>
             <ol>
-              <li>El agente observa el inventario y el día de la semana y decide pedir <Tex>{'q_t \\in \\{0, 5, \\dots, 100\\}'}</Tex>.</li>
+              <li>El agente observa el inventario, el día de la semana y el tiempo restante y decide pedir <Tex>{'q_t \\in \\{0, 5, \\dots, 100\\}'}</Tex>.</li>
               <li>El pedido llega de inmediato, antes de abrir; si no cabe en el almacén de 150 unidades, solo se recibe y se paga lo que cabe. Esta reposición inmediata es una simplificación deliberada.</li>
-              <li>Llega la demanda <Tex>{'D_t \\sim \\text{Poisson}(\\lambda_{d(t)})'}</Tex>. Se vende <Tex>{'\\min(I_t + q_t, D_t)'}</Tex>.</li>
+              <li>Llega la demanda <Tex>{'D_t \\sim \\text{Poisson}(\\lambda_{d(t)})'}</Tex>. Se vende <Tex>{'\\min(I_t + q^{rec}_t, D_t)'}</Tex>.</li>
               <li>La demanda no atendida se pierde y se penaliza; no se acumula para el día siguiente.</li>
               <li>Se cobra el almacenamiento de lo que queda al cierre.</li>
             </ol>
-            <Tex block>{'r_t = p\\,v_t - c\\,q^{rec}_t - K\\,\\mathbb{1}[q^{rec}_t > 0] - h\\,I_{t+1} - b\\,u_t'}</Tex>
+            <Tex block>{'r_t = p\\,v_t - c\\,q^{rec}_t - K\\,\\mathbb{1}[q^{rec}_t > 0] - h\\,I_{t+1} - b\\,u_t + c\\,I_{t+1}\\mathbb{1}[t = 60]'}</Tex>
             <p>
-              Con precio <Tex>{'p = 12'}</Tex>, costo unitario <Tex>{'c = 6'}</Tex>, costo fijo <Tex>{'K = 40'}</Tex>, almacenamiento <Tex>{'h = 0.2'}</Tex> y penalización <Tex>{'b = 4'}</Tex>. El episodio dura 60 días y el inventario final se valora al costo de compra, para que ninguna política gane vaciando el almacén al final. El inventario inicial se sortea entre 20 y 60 unidades.
+              Con precio <Tex>{'p = 12'}</Tex>, costo unitario <Tex>{'c = 6'}</Tex>, costo fijo <Tex>{'K = 40'}</Tex>, almacenamiento <Tex>{'h = 0.2'}</Tex> y penalización <Tex>{'b = 4'}</Tex>. El episodio termina al cierre del día 60 y se abona el valor residual al costo de compra. El inventario inicial se sortea entre 20 y 60 unidades.
             </p>
+            <p>Los resultados usan los modelos históricos. Estos recibieron inventario y día semanal, y se entrenaron con el horizonte marcado como truncamiento. El entorno actual incorpora el tiempo restante y termina al liquidar el inventario.</p>
             <h3>Comparación justa</h3>
             <ul>
               <li>Ambas políticas usan el mismo espacio de acciones, pedidos en múltiplos de 5.</li>
@@ -173,7 +174,7 @@ export default function Methodology() {
           </ul>
           <ul className="prose" style={{ margin: 0 }}>
             <li>El inventario usa reposición inmediata, un solo producto y ventas perdidas; un sistema real tiene plazos de entrega y varios productos.</li>
-            <li>La política (s, S) es casi óptima en este tipo de modelo, lo que convierte la comparación en una prueba exigente para PPO.</li>
+            <li>La política (s, S) se calibró en una rejilla de umbrales fijos. Los intervalos de evaluación describen la variación de demanda para los modelos entrenados.</li>
             <li>Los parámetros económicos son ilustrativos y no provienen de una empresa concreta.</li>
           </ul>
         </div>

@@ -1,5 +1,6 @@
 import numpy as np
 import pytest
+from gymnasium.error import ResetNeeded
 from gymnasium.utils.env_checker import check_env as gym_check_env
 from stable_baselines3.common.env_checker import check_env
 
@@ -48,17 +49,40 @@ def test_demand_independent_of_policy():
     assert a["days"][0]["inventory_start"] == b["days"][0]["inventory_start"]
 
 
-def test_episode_length_and_truncation():
-    env = InventoryEnv()
-    env.reset(seed=0)
-    n = 0
-    while True:
-        _, _, term, trunc, _ = env.step(0)
-        n += 1
-        assert not term
-        if trunc:
-            break
-    assert n == env.p.horizon
+def test_finite_horizon_terminates_with_time_in_observation_and_final_salvage():
+    env = InventoryEnv(InventoryParams(horizon=2))
+    obs, _ = env.reset(options={"demand": [0, 0], "initial_inventory": 5})
+    assert obs[-1] == 1 and env.observation_space.contains(obs)
+    obs, reward, term, trunc, info = env.step(0)
+    assert (obs[-1], term, trunc, info["salvage"], reward) == (0.5, False, False, 0, -1)
+    obs, reward, term, trunc, info = env.step(0)
+    assert (obs[-1], term, trunc, info["salvage"], reward) == (0, True, False, 30, 29)
+    with pytest.raises(ResetNeeded):
+        env.step(0)
+
+
+def test_empty_inventory_follows_zero_demand_shortage_and_replenishment():
+    env = InventoryEnv(InventoryParams(horizon=3))
+    env.reset(options={"demand": [0, 7, 4], "initial_inventory": 0})
+    _, reward, _, _, day = env.step(0)
+    assert reward == 0 and day["sold"] == day["unmet"] == day["inventory_end"] == 0
+    _, reward, _, _, day = env.step(0)
+    assert reward == -28 and day["sold"] == 0 and day["unmet"] == 7
+    _, reward, terminated, _, day = env.step(2)
+    assert terminated and (day["received"], day["sold"], day["inventory_end"]) == (10, 4, 6)
+    assert reward == pytest.approx(48 - 60 - 40 - 1.2 + 36)
+
+
+def test_invalid_setup_and_actions_are_rejected():
+    env = InventoryEnv(InventoryParams(horizon=2))
+    for options in ({"demand": [0]}, {"demand": [1, -1]}, {"initial_inventory": 151}):
+        with pytest.raises(ValueError):
+            env.reset(options=options)
+    env.reset(seed=1)
+    for action in (-1, env.action_space.n, 0.5):
+        with pytest.raises(ValueError):
+            env.step(action)
+    assert env.t == 0
 
 
 def test_reward_equals_sum_of_profit_components():

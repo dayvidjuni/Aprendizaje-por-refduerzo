@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 
 export const ENV_FPS = 50
 
-export function useEpisodePlayer(length: number, speed: number, autoplay = true) {
+export function useEpisodePlayer(length: number, speed: number, episode: unknown, autoplay = true) {
   const [index, setIndex] = useState(0)
   const [playing, setPlaying] = useState(false)
   const raf = useRef<number | null>(null)
@@ -15,7 +15,7 @@ export function useEpisodePlayer(length: number, speed: number, autoplay = true)
     setIndex(0)
     acc.current = 0
     setPlaying(autoplay && length > 0)
-  }, [length, autoplay])
+  }, [length, episode, autoplay])
 
   useEffect(() => {
     if (!playing) {
@@ -49,6 +49,7 @@ export function useEpisodePlayer(length: number, speed: number, autoplay = true)
   const play = useCallback(() => {
     if (idx.current >= length) {
       idx.current = 0
+      acc.current = 0
       setIndex(0)
     }
     setPlaying(true)
@@ -63,7 +64,9 @@ export function useEpisodePlayer(length: number, speed: number, autoplay = true)
   const seek = useCallback(
     (i: number) => {
       idx.current = Math.max(0, Math.min(length, i))
+      acc.current = 0
       setIndex(idx.current)
+      if (idx.current === length) setPlaying(false)
     },
     [length],
   )

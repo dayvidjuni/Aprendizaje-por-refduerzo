@@ -180,7 +180,7 @@ export function QvsReturnChart({ probes, height = 320 }: { probes: ProbePoint[];
       ariaLabel="Valor Q predicho frente al retorno descontado observado"
       height={height}
       data={data}
-      layout={{ xaxis: { title: { text: 'Checkpoint, episodio' }, tickvals: [0, 50, 100, 200, 300, 400, 500, 600] }, yaxis: { title: { text: 'Valor medio por estado visitado' } } }}
+      layout={{ xaxis: { title: { text: 'Checkpoint, episodio' }, tickvals: [0, 50, 100, 200, 300, 400, 500, 600] }, yaxis: { title: { text: 'Media por episodio, mismos pasos' } } }}
     />
   )
 }

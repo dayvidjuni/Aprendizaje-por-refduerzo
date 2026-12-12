@@ -1,5 +1,6 @@
 import argparse
 import json
+import math
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
@@ -9,7 +10,7 @@ import torch
 from scipy import stats
 
 from rl_lab.lunar.agent import load_policy
-from rl_lab.lunar.common import greedy_episode, make_env, classify, discounted_returns, SUCCESS_THRESHOLD, snapshot, terrain
+from rl_lab.lunar.common import PAD_HALF_WIDTH, SUCCESS_THRESHOLD, classify, greedy_episode, make_env, snapshot, terrain
 from rl_lab.paths import LUNAR_DIR, LUNAR_RUNS
 
 FINAL_EVAL_SEEDS = list(range(10_000, 10_100))
@@ -52,22 +53,24 @@ def random_episode(env, seed, rng, record=False):
             frames[-1]["return"] = float(total)
     out = classify(env, obs, terminated, truncated)
     res = {"seed": int(seed), "return": total, "length": n, "outcome": out, "landed": out == "aterrizaje",
-           "success": total >= SUCCESS_THRESHOLD, "on_pad": out == "aterrizaje" and abs(float(obs[0])) <= 0.2}
+           "success": total >= SUCCESS_THRESHOLD, "on_pad": out == "aterrizaje" and abs(float(obs[0])) <= PAD_HALF_WIDTH}
     if record:
         res["frames"] = frames
         res["final"] = snapshot(env, obs, None, None)
     return res
 
 
-def compact(o):
+def compact(o, digits=4):
     if isinstance(o, np.generic):
         o = o.item()
     if isinstance(o, float):
-        return round(o, 4)
-    if isinstance(o, list):
-        return [compact(v) for v in o]
+        if not math.isfinite(o):
+            return None
+        return round(o, digits) if digits is not None else o
+    if isinstance(o, (list, tuple)):
+        return [compact(v, digits) for v in o]
     if isinstance(o, dict):
-        return {k: compact(v) for k, v in o.items()}
+        return {k: compact(v, digits) for k, v in o.items()}
     return o
 
 
@@ -77,7 +80,9 @@ def record_replay(net, algo, ckpt, seed, out_dir):
     r["terrain"] = terrain(env)
     r.update({"algo": algo, "checkpoint": ckpt, "train_seed": REPLAY_TRAIN_SEED, "kind": "registrado"})
     env.close()
-    (out_dir / f"{algo}_ep{ckpt:03d}_seed{seed}.json").write_text(json.dumps(compact(r)), encoding="utf-8")
+    (out_dir / f"{algo}_ep{ckpt:03d}_seed{seed}.json").write_text(
+        json.dumps(compact(r), allow_nan=False), encoding="utf-8"
+    )
     return r
 
 
@@ -153,6 +158,15 @@ def training_summary(runs):
     return pd.DataFrame(rows)
 
 
+def merge_checkpoint_rows(current, path, keep_intermediate):
+    if not keep_intermediate or not path.is_file():
+        return current
+    previous = pd.read_csv(path)
+    selected_runs = current[["algo", "train_seed"]].drop_duplicates()
+    intermediate = previous[previous["checkpoint"] != 600].merge(selected_runs, on=["algo", "train_seed"])
+    return pd.concat([current, intermediate], ignore_index=True)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--workers", type=int, default=10)
@@ -164,19 +178,27 @@ def main():
         return
     RESULTS.mkdir(parents=True, exist_ok=True)
     REPLAYS.mkdir(parents=True, exist_ok=True)
-    runs = sorted(p for p in LUNAR_RUNS.iterdir() if (p / "DONE").exists())
+    runs = sorted(p for p in LUNAR_RUNS.iterdir() if (p / "DONE").exists()
+                  and (p / "DONE").read_text(encoding="utf-8").strip() == "600")
+    if not runs:
+        ap.error("No hay corridas completas de 600 episodios.")
     print("corridas completas:", [r.name for r in runs], flush=True)
-    jobs = [(str(r), 600, FINAL_EVAL_SEEDS) for r in runs]
     ckpts = json.loads((runs[0] / "config.json").read_text(encoding="utf-8"))["config"]["checkpoints"]
+    jobs = [(str(r), 600, FINAL_EVAL_SEEDS) for r in runs]
     if not a.skip_checkpoints:
         jobs += [(str(r), c, CHECKPOINT_EVAL_SEEDS) for r in runs for c in ckpts if c != 600]
+    missing = [Path(r) / "checkpoints" / f"ep{c:03d}.pt" for r, c, _ in jobs
+               if not (Path(r) / "checkpoints" / f"ep{c:03d}.pt").is_file()]
+    if missing:
+        ap.error(f"Faltan {len(missing)} checkpoints, por ejemplo {missing[0]}. "
+                 "Con --skip-checkpoints se reevalúan los modelos finales y se conservan las evaluaciones intermedias.")
     with ProcessPoolExecutor(a.workers) as ex:
         results = list(ex.map(eval_run, jobs))
     final_rows = [row for job, res in zip(jobs, results) if job[1] == 600 for row in res]
     final = pd.DataFrame(final_rows)
     final.to_csv(RESULTS / "final_eval_episodes.csv", index=False)
-    ck_rows = [row for job, res in zip(jobs, results) for row in res if job[2] is CHECKPOINT_EVAL_SEEDS or (job[1] == 600 and row["seed"] in CHECKPOINT_EVAL_SEEDS)]
-    ck = pd.DataFrame(ck_rows)
+    ck_rows = [row for res in results for row in res if row["seed"] in CHECKPOINT_EVAL_SEEDS]
+    ck = merge_checkpoint_rows(pd.DataFrame(ck_rows), RESULTS / "checkpoint_eval_episodes.csv", a.skip_checkpoints)
     ck.to_csv(RESULTS / "checkpoint_eval_episodes.csv", index=False)
     ck.groupby(["algo", "checkpoint"]).apply(summarize_group, include_groups=False).reset_index().to_csv(RESULTS / "checkpoint_summary.csv", index=False)
     ck.groupby(["algo", "train_seed", "checkpoint"]).apply(summarize_group, include_groups=False).reset_index().to_csv(RESULTS / "checkpoint_summary_by_run.csv", index=False)
@@ -221,7 +243,9 @@ def main():
             "paired_t_p": float(stats.ttest_rel(x, y).pvalue),
             "wilcoxon_p": float(w.pvalue) if w is not None else None,
         }
-    (RESULTS / "statistical_tests.json").write_text(json.dumps(tests, indent=2), encoding="utf-8")
+    (RESULTS / "statistical_tests.json").write_text(
+        json.dumps(compact(tests, digits=None), indent=2, allow_nan=False), encoding="utf-8"
+    )
     env.close()
     make_replays(ckpts)
     print(by_algo.to_string(), flush=True)
@@ -241,7 +265,7 @@ def make_replays(ckpts):
         r = random_episode(env, s, np.random.default_rng(s), record=True)
         r["terrain"] = terrain(env)
         r.update({"algo": "aleatorio", "checkpoint": None, "kind": "registrado"})
-        (REPLAYS / f"aleatorio_seed{s}.json").write_text(json.dumps(compact(r)), encoding="utf-8")
+        (REPLAYS / f"aleatorio_seed{s}.json").write_text(json.dumps(compact(r), allow_nan=False), encoding="utf-8")
     env.close()
 
 

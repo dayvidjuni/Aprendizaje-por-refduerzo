@@ -309,7 +309,7 @@ function NoiseDemo() {
     <div className="panel">
       <div className="eyebrow">Experimento mental: ¿por qué el máximo sobreestima?</div>
       <p className="muted" style={{ fontSize: '0.9rem' }}>
-        Supongamos que todas las acciones valen realmente 0, pero la red las estima con ruido. Tomar el máximo de estimaciones ruidosas da en promedio un valor positivo, aunque el verdadero sea 0. Si se elige con una red y se evalúa con otra independiente, el sesgo desaparece. Esta demostración usa números al azar, no los modelos entrenados.
+        Todas las acciones valen 0 en este ejemplo y el ruido tiene media cero. Tomar el máximo de las estimaciones da un valor positivo en promedio. Elegir con una muestra y evaluar con otra independiente da media cero bajo esos supuestos. Las redes de Double DQN en el laboratorio comparten historial de entrenamiento y pueden tener errores correlacionados.
       </p>
       <div className="controls">
         <label className="field stack">
