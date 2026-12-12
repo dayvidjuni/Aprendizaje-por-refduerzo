@@ -37,10 +37,10 @@ export function Pending({ children }: { children: ReactNode }) {
 
 export function SectionTitle({ num, title, children }: { num: string; title: string; children?: ReactNode }) {
   return (
-    <div className="section-title">
-      <span className="num">{num}</span>
+    <div className="section-title" style={{ display: 'block' }}>
+      <div className="eyebrow">{num}</div>
       <div>
-        <h2 style={{ margin: 0 }}>{title}</h2>
+        <h1 style={{ margin: '4px 0 0' }}>{title}</h1>
         {children && <p className="muted" style={{ margin: '6px 0 0', maxWidth: '80ch' }}>{children}</p>}
       </div>
     </div>

@@ -115,7 +115,7 @@ export function LunarCanvas({ episode, index, showTrail = true, height, accent =
     }
     const px = w * 0.84
     const py = h * 0.18
-    const pr = w * 0.055
+    const pr = w * 0.032
     const planet = g.createRadialGradient(px - pr * 0.4, py - pr * 0.4, pr * 0.1, px, py, pr)
     planet.addColorStop(0, '#d6aa57')
     planet.addColorStop(1, '#8a5a2c')
@@ -421,7 +421,7 @@ export function LunarCanvas({ episode, index, showTrail = true, height, accent =
   }
 
   return (
-    <div ref={wrap} style={{ width: '100%', position: 'relative', borderRadius: 6, overflow: 'hidden', background: '#1d1b17' }}>
+    <div ref={wrap} style={{ width: '100%', maxWidth: height ? undefined : 'calc((100vh - 120px) * 1.5)', margin: '0 auto', position: 'relative', borderRadius: 6, overflow: 'hidden', background: '#1d1b17' }}>
       <canvas ref={canvas} role="img" aria-label="Simulación de LunarLander dibujada a partir de los estados reales del entorno" />
     </div>
   )

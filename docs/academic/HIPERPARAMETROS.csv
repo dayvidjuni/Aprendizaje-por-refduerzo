@@ -1,0 +1,50 @@
+reto,algoritmo,parametro,valor
+3,DQN y Double DQN,episodes,600
+3,DQN y Double DQN,gamma,0.99
+3,DQN y Double DQN,lr,0.0005
+3,DQN y Double DQN,batch_size,128
+3,DQN y Double DQN,buffer_size,100000
+3,DQN y Double DQN,warmup_steps,1000
+3,DQN y Double DQN,train_freq,4
+3,DQN y Double DQN,target_update_steps,1000
+3,DQN y Double DQN,eps_start,1.0
+3,DQN y Double DQN,eps_end,0.01
+3,DQN y Double DQN,eps_decay,0.99
+3,DQN y Double DQN,hidden,"[256, 256]"
+3,DQN y Double DQN,grad_clip,10.0
+3,DQN y Double DQN,checkpoints,"[0, 50, 100, 200, 300, 400, 500, 600]"
+3,DQN y Double DQN,probe_episodes,10
+3,DQN y Double DQN,probe_seed_base,50000
+3,DQN y Double DQN,episode_seed_stride,100000
+3,DQN y Double DQN,training_seeds,"0,1,2,3,4"
+3,evaluacion,final_eval_seeds,10000-10099
+3,evaluacion,checkpoint_eval_seeds,10000-10019
+5,PPO,total_timesteps,600000
+5,PPO,n_envs,8
+5,PPO,n_steps,512
+5,PPO,batch_size,256
+5,PPO,n_epochs,10
+5,PPO,learning_rate,0.0003
+5,PPO,gamma,0.99
+5,PPO,gae_lambda,0.95
+5,PPO,clip_range,0.2
+5,PPO,ent_coef,0.01
+5,PPO,vf_coef,0.5
+5,PPO,max_grad_norm,0.5
+5,PPO,net_arch,"[64, 64]"
+5,PPO,reward_scale,0.01
+5,PPO,training_seeds,"0,1,2 por escenario"
+5,entorno,price,12.0
+5,entorno,unit_cost,6.0
+5,entorno,holding_cost,0.2
+5,entorno,order_cost,40.0
+5,entorno,stockout_penalty,4.0
+5,entorno,capacity,150
+5,entorno,max_order,100
+5,entorno,order_step,5
+5,entorno,horizon,60
+5,entorno,initial_min,20
+5,entorno,initial_max,60
+5,entorno,salvage_value,6.0
+5,"(s, S)",tuning_seeds,10000-10099
+5,evaluacion,eval_seeds,900000-900199

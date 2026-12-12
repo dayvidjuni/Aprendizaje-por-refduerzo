@@ -1,12 +1,15 @@
+import { lazy, Suspense } from 'react'
 import { NavLink, Route, Routes, Link } from 'react-router-dom'
 import { Icon, type IconName } from './components/Icon'
-import Home from './pages/Home'
-import Fundamentos from './pages/Fundamentos'
-import LunarLab from './pages/LunarLab'
-import InventoryLab from './pages/InventoryLab'
-import Results from './pages/Results'
-import Methodology from './pages/Methodology'
-import About from './pages/About'
+import { Loading } from './components/Status'
+
+const Home = lazy(() => import('./pages/Home'))
+const Fundamentos = lazy(() => import('./pages/Fundamentos'))
+const LunarLab = lazy(() => import('./pages/LunarLab'))
+const InventoryLab = lazy(() => import('./pages/InventoryLab'))
+const Results = lazy(() => import('./pages/Results'))
+const Methodology = lazy(() => import('./pages/Methodology'))
+const About = lazy(() => import('./pages/About'))
 
 const LINKS: { to: string; label: string; icon: IconName }[] = [
   { to: '/', label: 'Inicio', icon: 'home' },
@@ -41,6 +44,7 @@ export default function App() {
         </div>
       </header>
       <main>
+        <Suspense fallback={<div className="page"><Loading label="Cargando sección" /></div>}>
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/fundamentos" element={<Fundamentos />} />
@@ -50,6 +54,7 @@ export default function App() {
           <Route path="/metodologia" element={<Methodology />} />
           <Route path="/acerca" element={<About />} />
         </Routes>
+        </Suspense>
       </main>
       <footer className="footer">
         <span>Universidad Nacional del Altiplano · Escuela Profesional de Ingeniería de Sistemas · Inteligencia Artificial 2026-II</span>
