@@ -26,6 +26,7 @@ Inicio manual:
 
 ```powershell
 py -3.11 -m venv .venv
+.venv\Scripts\python -m pip install --upgrade pip
 .venv\Scripts\pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
 .venv\Scripts\pip install -r backend\requirements.txt
 cd frontend
