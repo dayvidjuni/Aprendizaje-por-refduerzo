@@ -16,6 +16,11 @@ SCENARIO_LABELS = {
     "alta": "Demanda alta, media 32 unidades por día",
 }
 
+OBS_MODES = {
+    "full": ["inventory_fraction", "weekday_sin", "weekday_cos", "remaining_fraction"],
+    "no_weekday": ["inventory_fraction", "remaining_fraction"],
+}
+
 DAY_NAMES = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"]
 
 
@@ -35,10 +40,14 @@ class InventoryParams:
     salvage_value: float = 6.0
     scenario: str = "estable"
     lambdas: list = field(default_factory=list)
+    random_start: bool = False
+    obs_mode: str = "full"
 
     def __post_init__(self):
         if not self.lambdas:
             self.lambdas = list(SCENARIOS[self.scenario])
+        if self.obs_mode not in OBS_MODES:
+            raise ValueError(f"obs_mode debe ser uno de {list(OBS_MODES)}")
 
     def to_dict(self):
         return asdict(self)
@@ -87,13 +96,14 @@ class InventoryEnv(gym.Env):
         self.p = params
         self.n_actions = params.max_order // params.order_step + 1
         self.action_space = spaces.Discrete(self.n_actions)
-        self.observation_space = spaces.Box(
-            low=np.array([0.0, -1.0, -1.0, 0.0], dtype=np.float32),
-            high=np.ones(4, dtype=np.float32),
-            dtype=np.float32,
-        )
+        if params.obs_mode == "full":
+            low = np.array([0.0, -1.0, -1.0, 0.0], dtype=np.float32)
+        else:
+            low = np.array([0.0, 0.0], dtype=np.float32)
+        self.observation_space = spaces.Box(low=low, high=np.ones(len(low), dtype=np.float32), dtype=np.float32)
         self.inventory = 0
         self.t = 0
+        self.start_weekday = 0
         self.demand = np.zeros(params.horizon, dtype=np.int64)
 
     def action_to_qty(self, action):
@@ -104,20 +114,29 @@ class InventoryEnv(gym.Env):
         return int(np.clip(a, 0, self.n_actions - 1))
 
     def day_of_week(self, t=None):
-        return (self.t if t is None else t) % 7
+        return (self.start_weekday + (self.t if t is None else t)) % 7
 
     def _obs(self):
+        remaining = (self.p.horizon - self.t) / self.p.horizon
+        if self.p.obs_mode == "no_weekday":
+            return np.array([self.inventory / self.p.capacity, remaining], dtype=np.float32)
         d = self.day_of_week()
         ang = 2 * np.pi * d / 7
-        return np.array(
-            [self.inventory / self.p.capacity, np.sin(ang), np.cos(ang), (self.p.horizon - self.t) / self.p.horizon],
-            dtype=np.float32,
-        )
+        return np.array([self.inventory / self.p.capacity, np.sin(ang), np.cos(ang), remaining], dtype=np.float32)
 
     def reset(self, *, seed=None, options=None):
         super().reset(seed=seed)
         options = options or {}
-        lam = np.array([self.p.lambdas[t % 7] for t in range(self.p.horizon)], dtype=np.float64)
+        if "start_weekday" in options:
+            start = options["start_weekday"]
+            if not isinstance(start, (int, np.integer)) or not 0 <= start <= 6:
+                raise ValueError("El día inicial debe ser un entero entre 0 y 6")
+            self.start_weekday = int(start)
+        elif self.p.random_start:
+            self.start_weekday = int(self.np_random.integers(7))
+        else:
+            self.start_weekday = 0
+        lam = np.array([self.p.lambdas[(self.start_weekday + t) % 7] for t in range(self.p.horizon)], dtype=np.float64)
         if "demand" in options:
             demand = np.asarray(options["demand"])
             if (demand.shape != (self.p.horizon,) or not np.issubdtype(demand.dtype, np.integer)
@@ -134,7 +153,7 @@ class InventoryEnv(gym.Env):
         else:
             self.inventory = int(self.np_random.integers(self.p.initial_min, self.p.initial_max + 1))
         self.t = 0
-        return self._obs(), {"day": 0, "inventory": self.inventory}
+        return self._obs(), {"day": 0, "inventory": self.inventory, "start_weekday": self.start_weekday}
 
     def step(self, action):
         if self.t >= self.p.horizon:
@@ -159,3 +178,30 @@ class ScaledReward(gym.RewardWrapper):
 
     def reward(self, r):
         return r * self.scale
+
+
+ECON_KEYS = ("revenue", "purchase_cost", "order_cost", "holding_cost", "penalty", "salvage", "profit",
+             "demand", "sold", "unmet", "received")
+
+
+class EpisodeEconomics(gym.Wrapper):
+    def reset(self, **kwargs):
+        obs, info = self.env.reset(**kwargs)
+        self._acc = {k: 0.0 for k in ECON_KEYS}
+        self._acc.update({"orders": 0, "inventory_sum": 0.0, "days": 0})
+        return obs, info
+
+    def step(self, action):
+        obs, r, term, trunc, info = self.env.step(action)
+        for k in ECON_KEYS:
+            self._acc[k] += info[k]
+        self._acc["orders"] += int(info["received"] > 0)
+        self._acc["inventory_sum"] += info["inventory_end"]
+        self._acc["days"] += 1
+        if term or trunc:
+            e = dict(self._acc)
+            e["avg_inventory"] = e.pop("inventory_sum") / max(e["days"], 1)
+            e["service_level"] = e["sold"] / e["demand"] if e["demand"] else 1.0
+            info = dict(info)
+            info["economics"] = e
+        return obs, r, term, trunc, info

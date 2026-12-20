@@ -1,0 +1,587 @@
+{
+ "ppo/alta_s0": {
+  "variant": "alta",
+  "seed": 0,
+  "checkpoint_step": 602112,
+  "val_mean_profit": 10331.470800000001,
+  "final_step": 602112,
+  "final_val_mean_profit": 10331.470800000001,
+  "seleccionado_en": "2026-12-19T10:29:07",
+  "semillas_validacion": [
+   6000000,
+   6000499
+  ]
+ },
+ "ppo/alta_s1": {
+  "variant": "alta",
+  "seed": 1,
+  "checkpoint_step": 401408,
+  "val_mean_profit": 10325.002400000001,
+  "final_step": 602112,
+  "final_val_mean_profit": 10324.2752,
+  "seleccionado_en": "2026-12-19T10:29:09",
+  "semillas_validacion": [
+   6000000,
+   6000499
+  ]
+ },
+ "ppo/alta_s2": {
+  "variant": "alta",
+  "seed": 2,
+  "checkpoint_step": 602112,
+  "val_mean_profit": 10327.7188,
+  "final_step": 602112,
+  "final_val_mean_profit": 10327.7188,
+  "seleccionado_en": "2026-12-19T10:29:10",
+  "semillas_validacion": [
+   6000000,
+   6000499
+  ]
+ },
+ "ppo/estable_s0": {
+  "variant": "estable",
+  "seed": 0,
+  "checkpoint_step": 200704,
+  "val_mean_profit": 6320.5372,
+  "final_step": 602112,
+  "final_val_mean_profit": 6316.9284,
+  "seleccionado_en": "2026-12-19T10:29:11",
+  "semillas_validacion": [
+   6000000,
+   6000499
+  ]
+ },
+ "ppo/estable_s1": {
+  "variant": "estable",
+  "seed": 1,
+  "checkpoint_step": 401408,
+  "val_mean_profit": 6320.6072,
+  "final_step": 602112,
+  "final_val_mean_profit": 6313.7372000000005,
+  "seleccionado_en": "2026-12-19T10:29:13",
+  "semillas_validacion": [
+   6000000,
+   6000499
+  ]
+ },
+ "ppo/estable_s2": {
+  "variant": "estable",
+  "seed": 2,
+  "checkpoint_step": 503808,
+  "val_mean_profit": 6324.721200000001,
+  "final_step": 602112,
+  "final_val_mean_profit": 6317.446800000001,
+  "seleccionado_en": "2026-12-19T10:29:14",
+  "semillas_validacion": [
+   6000000,
+   6000499
+  ]
+ },
+ "ppo/estacional_s0": {
+  "variant": "estacional",
+  "seed": 0,
+  "checkpoint_step": 602112,
+  "val_mean_profit": 6281.9084,
+  "final_step": 602112,
+  "final_val_mean_profit": 6281.9084,
+  "seleccionado_en": "2026-12-19T10:29:16",
+  "semillas_validacion": [
+   6000000,
+   6000499
+  ]
+ },
+ "ppo/estacional_s1": {
+  "variant": "estacional",
+  "seed": 1,
+  "checkpoint_step": 503808,
+  "val_mean_profit": 6281.185600000001,
+  "final_step": 602112,
+  "final_val_mean_profit": 6280.1872,
+  "seleccionado_en": "2026-12-19T10:29:17",
+  "semillas_validacion": [
+   6000000,
+   6000499
+  ]
+ },
+ "ppo/estacional_s2": {
+  "variant": "estacional",
+  "seed": 2,
+  "checkpoint_step": 503808,
+  "val_mean_profit": 6278.532800000001,
+  "final_step": 602112,
+  "final_val_mean_profit": 6274.478,
+  "seleccionado_en": "2026-12-19T10:29:18",
+  "semillas_validacion": [
+   6000000,
+   6000499
+  ]
+ },
+ "ppo/alta_s3": {
+  "variant": "alta",
+  "seed": 3,
+  "checkpoint_step": 503808,
+  "val_mean_profit": 10327.394400000001,
+  "final_step": 602112,
+  "final_val_mean_profit": 10319.032399999998,
+  "seleccionado_en": "2026-12-19T11:00:25",
+  "semillas_validacion": [
+   6000000,
+   6000499
+  ]
+ },
+ "ppo/alta_s4": {
+  "variant": "alta",
+  "seed": 4,
+  "checkpoint_step": 602112,
+  "val_mean_profit": 10324.6828,
+  "final_step": 602112,
+  "final_val_mean_profit": 10324.6828,
+  "seleccionado_en": "2026-12-19T11:00:26",
+  "semillas_validacion": [
+   6000000,
+   6000499
+  ]
+ },
+ "ppo/alta_s5": {
+  "variant": "alta",
+  "seed": 5,
+  "checkpoint_step": 602112,
+  "val_mean_profit": 10331.038400000001,
+  "final_step": 602112,
+  "final_val_mean_profit": 10331.038400000001,
+  "seleccionado_en": "2026-12-19T11:00:27",
+  "semillas_validacion": [
+   6000000,
+   6000499
+  ]
+ },
+ "ppo/alta_s6": {
+  "variant": "alta",
+  "seed": 6,
+  "checkpoint_step": 503808,
+  "val_mean_profit": 10319.6804,
+  "final_step": 602112,
+  "final_val_mean_profit": 10315.892800000001,
+  "seleccionado_en": "2026-12-19T11:00:29",
+  "semillas_validacion": [
+   6000000,
+   6000499
+  ]
+ },
+ "ppo/alta_s7": {
+  "variant": "alta",
+  "seed": 7,
+  "checkpoint_step": 503808,
+  "val_mean_profit": 10327.1536,
+  "final_step": 602112,
+  "final_val_mean_profit": 10324.718399999998,
+  "seleccionado_en": "2026-12-19T11:00:30",
+  "semillas_validacion": [
+   6000000,
+   6000499
+  ]
+ },
+ "ppo/alta_s8": {
+  "variant": "alta",
+  "seed": 8,
+  "checkpoint_step": 503808,
+  "val_mean_profit": 10330.076399999998,
+  "final_step": 602112,
+  "final_val_mean_profit": 10328.3604,
+  "seleccionado_en": "2026-12-19T11:00:31",
+  "semillas_validacion": [
+   6000000,
+   6000499
+  ]
+ },
+ "ppo/alta_s9": {
+  "variant": "alta",
+  "seed": 9,
+  "checkpoint_step": 503808,
+  "val_mean_profit": 10309.058,
+  "final_step": 602112,
+  "final_val_mean_profit": 10307.4904,
+  "seleccionado_en": "2026-12-19T11:00:32",
+  "semillas_validacion": [
+   6000000,
+   6000499
+  ]
+ },
+ "ppo/estable_s3": {
+  "variant": "estable",
+  "seed": 3,
+  "checkpoint_step": 602112,
+  "val_mean_profit": 6313.1228,
+  "final_step": 602112,
+  "final_val_mean_profit": 6313.1228,
+  "seleccionado_en": "2026-12-19T11:00:33",
+  "semillas_validacion": [
+   6000000,
+   6000499
+  ]
+ },
+ "ppo/estable_s4": {
+  "variant": "estable",
+  "seed": 4,
+  "checkpoint_step": 503808,
+  "val_mean_profit": 6323.8508,
+  "final_step": 602112,
+  "final_val_mean_profit": 6318.428400000001,
+  "seleccionado_en": "2026-12-19T11:00:34",
+  "semillas_validacion": [
+   6000000,
+   6000499
+  ]
+ },
+ "ppo/estable_s5": {
+  "variant": "estable",
+  "seed": 5,
+  "checkpoint_step": 602112,
+  "val_mean_profit": 6315.906,
+  "final_step": 602112,
+  "final_val_mean_profit": 6315.906,
+  "seleccionado_en": "2026-12-19T11:00:35",
+  "semillas_validacion": [
+   6000000,
+   6000499
+  ]
+ },
+ "ppo/estable_s6": {
+  "variant": "estable",
+  "seed": 6,
+  "checkpoint_step": 503808,
+  "val_mean_profit": 6316.161599999999,
+  "final_step": 602112,
+  "final_val_mean_profit": 6315.0008,
+  "seleccionado_en": "2026-12-19T11:00:37",
+  "semillas_validacion": [
+   6000000,
+   6000499
+  ]
+ },
+ "ppo/estable_s7": {
+  "variant": "estable",
+  "seed": 7,
+  "checkpoint_step": 401408,
+  "val_mean_profit": 6317.838,
+  "final_step": 602112,
+  "final_val_mean_profit": 6315.6528,
+  "seleccionado_en": "2026-12-19T11:00:38",
+  "semillas_validacion": [
+   6000000,
+   6000499
+  ]
+ },
+ "ppo/estable_s8": {
+  "variant": "estable",
+  "seed": 8,
+  "checkpoint_step": 602112,
+  "val_mean_profit": 6319.911599999999,
+  "final_step": 602112,
+  "final_val_mean_profit": 6319.911599999999,
+  "seleccionado_en": "2026-12-19T11:00:39",
+  "semillas_validacion": [
+   6000000,
+   6000499
+  ]
+ },
+ "ppo/estable_s9": {
+  "variant": "estable",
+  "seed": 9,
+  "checkpoint_step": 303104,
+  "val_mean_profit": 6319.760800000001,
+  "final_step": 602112,
+  "final_val_mean_profit": 6308.974800000001,
+  "seleccionado_en": "2026-12-19T11:00:40",
+  "semillas_validacion": [
+   6000000,
+   6000499
+  ]
+ },
+ "ppo/estacional_inicio_aleatorio_s0": {
+  "variant": "estacional_inicio_aleatorio",
+  "seed": 0,
+  "checkpoint_step": 503808,
+  "val_mean_profit": 6333.548,
+  "final_step": 602112,
+  "final_val_mean_profit": 6309.2164,
+  "seleccionado_en": "2026-12-19T11:00:41",
+  "semillas_validacion": [
+   6000000,
+   6000499
+  ]
+ },
+ "ppo/estacional_inicio_aleatorio_s1": {
+  "variant": "estacional_inicio_aleatorio",
+  "seed": 1,
+  "checkpoint_step": 602112,
+  "val_mean_profit": 6331.29,
+  "final_step": 602112,
+  "final_val_mean_profit": 6331.29,
+  "seleccionado_en": "2026-12-19T11:00:42",
+  "semillas_validacion": [
+   6000000,
+   6000499
+  ]
+ },
+ "ppo/estacional_s3": {
+  "variant": "estacional",
+  "seed": 3,
+  "checkpoint_step": 602112,
+  "val_mean_profit": 6267.688,
+  "final_step": 602112,
+  "final_val_mean_profit": 6267.688,
+  "seleccionado_en": "2026-12-19T11:00:46",
+  "semillas_validacion": [
+   6000000,
+   6000499
+  ]
+ },
+ "ppo/estacional_s4": {
+  "variant": "estacional",
+  "seed": 4,
+  "checkpoint_step": 602112,
+  "val_mean_profit": 6283.2776,
+  "final_step": 602112,
+  "final_val_mean_profit": 6283.2776,
+  "seleccionado_en": "2026-12-19T11:00:47",
+  "semillas_validacion": [
+   6000000,
+   6000499
+  ]
+ },
+ "ppo/estacional_s5": {
+  "variant": "estacional",
+  "seed": 5,
+  "checkpoint_step": 503808,
+  "val_mean_profit": 6272.4404,
+  "final_step": 602112,
+  "final_val_mean_profit": 6270.604399999999,
+  "seleccionado_en": "2026-12-19T11:00:48",
+  "semillas_validacion": [
+   6000000,
+   6000499
+  ]
+ },
+ "ppo/estacional_s6": {
+  "variant": "estacional",
+  "seed": 6,
+  "checkpoint_step": 602112,
+  "val_mean_profit": 6270.1864000000005,
+  "final_step": 602112,
+  "final_val_mean_profit": 6270.1864000000005,
+  "seleccionado_en": "2026-12-19T11:00:49",
+  "semillas_validacion": [
+   6000000,
+   6000499
+  ]
+ },
+ "ppo/estacional_s7": {
+  "variant": "estacional",
+  "seed": 7,
+  "checkpoint_step": 503808,
+  "val_mean_profit": 6273.3264,
+  "final_step": 602112,
+  "final_val_mean_profit": 6273.2348,
+  "seleccionado_en": "2026-12-19T11:00:50",
+  "semillas_validacion": [
+   6000000,
+   6000499
+  ]
+ },
+ "ppo/estacional_s8": {
+  "variant": "estacional",
+  "seed": 8,
+  "checkpoint_step": 303104,
+  "val_mean_profit": 6280.8368,
+  "final_step": 602112,
+  "final_val_mean_profit": 6275.828,
+  "seleccionado_en": "2026-12-19T11:00:51",
+  "semillas_validacion": [
+   6000000,
+   6000499
+  ]
+ },
+ "ppo/estacional_s9": {
+  "variant": "estacional",
+  "seed": 9,
+  "checkpoint_step": 503808,
+  "val_mean_profit": 6286.0468,
+  "final_step": 602112,
+  "final_val_mean_profit": 6284.2124,
+  "seleccionado_en": "2026-12-19T11:00:53",
+  "semillas_validacion": [
+   6000000,
+   6000499
+  ]
+ },
+ "ppo/estacional_inicio_aleatorio_s2": {
+  "variant": "estacional_inicio_aleatorio",
+  "seed": 2,
+  "checkpoint_step": 503808,
+  "val_mean_profit": 6332.1988,
+  "final_step": 602112,
+  "final_val_mean_profit": 6327.328,
+  "seleccionado_en": "2026-12-19T11:28:41",
+  "semillas_validacion": [
+   6000000,
+   6000499
+  ]
+ },
+ "ppo/estacional_inicio_aleatorio_s3": {
+  "variant": "estacional_inicio_aleatorio",
+  "seed": 3,
+  "checkpoint_step": 602112,
+  "val_mean_profit": 6324.0784,
+  "final_step": 602112,
+  "final_val_mean_profit": 6324.0784,
+  "seleccionado_en": "2026-12-19T11:28:43",
+  "semillas_validacion": [
+   6000000,
+   6000499
+  ]
+ },
+ "ppo/estacional_inicio_aleatorio_s4": {
+  "variant": "estacional_inicio_aleatorio",
+  "seed": 4,
+  "checkpoint_step": 401408,
+  "val_mean_profit": 6325.7872,
+  "final_step": 602112,
+  "final_val_mean_profit": 6321.2212,
+  "seleccionado_en": "2026-12-19T11:28:45",
+  "semillas_validacion": [
+   6000000,
+   6000499
+  ]
+ },
+ "ppo/estacional_entrega1_s0": {
+  "variant": "estacional_entrega1",
+  "seed": 0,
+  "checkpoint_step": 503808,
+  "val_mean_profit": 6239.4732,
+  "final_step": 602112,
+  "final_val_mean_profit": 6237.207199999999,
+  "seleccionado_en": "2026-12-19T12:29:07",
+  "semillas_validacion": [
+   6000000,
+   6000499
+  ]
+ },
+ "ppo/estacional_entrega1_s1": {
+  "variant": "estacional_entrega1",
+  "seed": 1,
+  "checkpoint_step": 503808,
+  "val_mean_profit": 6234.031599999999,
+  "final_step": 602112,
+  "final_val_mean_profit": 6230.274,
+  "seleccionado_en": "2026-12-19T12:29:09",
+  "semillas_validacion": [
+   6000000,
+   6000499
+  ]
+ },
+ "ppo/estacional_entrega1_s2": {
+  "variant": "estacional_entrega1",
+  "seed": 2,
+  "checkpoint_step": 303104,
+  "val_mean_profit": 6237.3472,
+  "final_step": 602112,
+  "final_val_mean_profit": 6231.776,
+  "seleccionado_en": "2026-12-19T12:29:11",
+  "semillas_validacion": [
+   6000000,
+   6000499
+  ]
+ },
+ "ppo/estacional_entrega1_s3": {
+  "variant": "estacional_entrega1",
+  "seed": 3,
+  "checkpoint_step": 602112,
+  "val_mean_profit": 6235.839599999999,
+  "final_step": 602112,
+  "final_val_mean_profit": 6235.839599999999,
+  "seleccionado_en": "2026-12-19T12:29:13",
+  "semillas_validacion": [
+   6000000,
+   6000499
+  ]
+ },
+ "ppo/estacional_entrega1_s4": {
+  "variant": "estacional_entrega1",
+  "seed": 4,
+  "checkpoint_step": 602112,
+  "val_mean_profit": 6238.1972000000005,
+  "final_step": 602112,
+  "final_val_mean_profit": 6238.1972000000005,
+  "seleccionado_en": "2026-12-19T12:29:14",
+  "semillas_validacion": [
+   6000000,
+   6000499
+  ]
+ },
+ "ppo/estacional_entrega3_s0": {
+  "variant": "estacional_entrega3",
+  "seed": 0,
+  "checkpoint_step": 602112,
+  "val_mean_profit": 6078.717199999999,
+  "final_step": 602112,
+  "final_val_mean_profit": 6078.717199999999,
+  "seleccionado_en": "2026-12-19T12:29:16",
+  "semillas_validacion": [
+   6000000,
+   6000499
+  ]
+ },
+ "ppo/estacional_entrega3_s1": {
+  "variant": "estacional_entrega3",
+  "seed": 1,
+  "checkpoint_step": 503808,
+  "val_mean_profit": 6063.038,
+  "final_step": 602112,
+  "final_val_mean_profit": 6062.740400000001,
+  "seleccionado_en": "2026-12-19T12:29:17",
+  "semillas_validacion": [
+   6000000,
+   6000499
+  ]
+ },
+ "ppo/estacional_entrega3_s2": {
+  "variant": "estacional_entrega3",
+  "seed": 2,
+  "checkpoint_step": 503808,
+  "val_mean_profit": 6073.8864,
+  "final_step": 602112,
+  "final_val_mean_profit": 6058.412,
+  "seleccionado_en": "2026-12-19T12:29:19",
+  "semillas_validacion": [
+   6000000,
+   6000499
+  ]
+ },
+ "ppo/estacional_entrega3_s3": {
+  "variant": "estacional_entrega3",
+  "seed": 3,
+  "checkpoint_step": 503808,
+  "val_mean_profit": 6068.772,
+  "final_step": 602112,
+  "final_val_mean_profit": 6060.593199999999,
+  "seleccionado_en": "2026-12-19T12:29:20",
+  "semillas_validacion": [
+   6000000,
+   6000499
+  ]
+ },
+ "ppo/estacional_entrega3_s4": {
+  "variant": "estacional_entrega3",
+  "seed": 4,
+  "checkpoint_step": 602112,
+  "val_mean_profit": 6063.996,
+  "final_step": 602112,
+  "final_val_mean_profit": 6063.996,
+  "seleccionado_en": "2026-12-19T12:29:22",
+  "semillas_validacion": [
+   6000000,
+   6000499
+  ]
+ }
+}

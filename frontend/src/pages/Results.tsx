@@ -6,6 +6,7 @@ import { Loading, Pending, SectionTitle, ServerError } from '../components/Statu
 import { useApi } from '../hooks/useApi'
 import { CheckpointChart, EpsilonCurve, FinalDistribution, LearningCurve, MetricCurve, QBiasChart, QvsReturnChart, type LunarResults } from '../lunar/LunarCharts'
 import { InventoryAnalysis } from './InventoryLab'
+import HistoricNotice from '../components/HistoricNotice'
 
 type TestRow = { mean_a: number; mean_b: number; diff: number; welch_p: number; mannwhitney_p: number; cohen_d: number; n_a: number; n_b: number }
 
@@ -413,6 +414,7 @@ export default function Results() {
       <SectionTitle num="Evidencia" title="Resultados experimentales">
         Todas las gráficas y tablas se calculan a partir de los registros guardados por los entrenamientos y evaluaciones. Si un experimento no está disponible, se indica su estado en lugar de mostrar datos simulados.
       </SectionTitle>
+      <HistoricNotice detail="Estas tablas corresponden al ensayo original: 5 semillas de LunarLander evaluadas en el último checkpoint y PPO con 3 semillas entrenado con el entorno de inventario anterior." />
       <div className="tabs" role="tablist">
         <button role="tab" aria-selected={tab === 'lunar'} className={tab === 'lunar' ? 'on' : ''} onClick={() => setTab('lunar')}>
           <Icon name="rocket" size={16} /> Reto 3 · LunarLander

@@ -10,6 +10,7 @@ const InventoryLab = lazy(() => import('./pages/InventoryLab'))
 const Results = lazy(() => import('./pages/Results'))
 const Methodology = lazy(() => import('./pages/Methodology'))
 const About = lazy(() => import('./pages/About'))
+const Experimentos = lazy(() => import('./pages/Experimentos'))
 
 const LINKS: { to: string; label: string; icon: IconName }[] = [
   { to: '/', label: 'Inicio', icon: 'home' },
@@ -17,6 +18,7 @@ const LINKS: { to: string; label: string; icon: IconName }[] = [
   { to: '/lunar', label: 'LunarLander', icon: 'rocket' },
   { to: '/inventario', label: 'Inventarios', icon: 'box' },
   { to: '/resultados', label: 'Resultados', icon: 'chart' },
+  { to: '/experimentos', label: 'Experimentos v2', icon: 'chart' },
   { to: '/metodologia', label: 'Metodología', icon: 'flask' },
   { to: '/acerca', label: 'Acerca de', icon: 'info' },
 ]
@@ -51,6 +53,7 @@ export default function App() {
           <Route path="/lunar" element={<LunarLab />} />
           <Route path="/inventario" element={<InventoryLab />} />
           <Route path="/resultados" element={<Results />} />
+          <Route path="/experimentos" element={<Experimentos />} />
           <Route path="/metodologia" element={<Methodology />} />
           <Route path="/acerca" element={<About />} />
         </Routes>

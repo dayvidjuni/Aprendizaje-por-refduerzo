@@ -203,8 +203,9 @@ def main():
     p.add_argument("--episodes", type=int, default=600)
     p.add_argument("--root", default=str(LUNAR_RUNS))
     p.add_argument("--no-resume", action="store_true")
+    p.add_argument("--overrides", default="{}")
     a = p.parse_args()
-    train(a.algo, a.seed, a.episodes, Path(a.root), resume=not a.no_resume)
+    train(a.algo, a.seed, a.episodes, Path(a.root), resume=not a.no_resume, overrides=json.loads(a.overrides))
 
 
 if __name__ == "__main__":

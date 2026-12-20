@@ -108,7 +108,7 @@ export default function Home() {
             <div className="eyebrow">Reto 3</div>
             <h2 style={{ margin: '6px 0' }}>DQN vs. Double DQN en LunarLander-v3</h2>
             <p className="muted">
-              ¿Reduce Double DQN la sobreestimación de valores Q y mejora el control de la nave? Ambos algoritmos se entrenaron 600 episodios con 5 semillas y se evaluaron sin exploración en las mismas 100 condiciones iniciales.
+              ¿Reduce Double DQN la sobreestimación de valores Q y mejora el control de la nave? Las cifras de esta tarjeta son del experimento histórico, con 5 semillas y 100 episodios de evaluación; el experimento corregido con 10 semillas y selección por validación está en Experimentos v2.
             </p>
             {fin('dqn') && fin('ddqn') && (
               <div className="readout" style={{ gridTemplateColumns: 'repeat(4, 1fr)' }}>

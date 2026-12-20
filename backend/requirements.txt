@@ -4,8 +4,5 @@ stable-baselines3==2.9.2
 numpy
 pandas
 scipy
-matplotlib
 fastapi
 uvicorn[standard]
-pytest
-httpx

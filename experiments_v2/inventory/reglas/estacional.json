@@ -1,0 +1,81 @@
+{
+  "sS_fija": {
+    "s": 20,
+    "S": 110
+  },
+  "sS_semanal": {
+    "s_w": [
+      10,
+      15,
+      15,
+      20,
+      25,
+      30,
+      15
+    ],
+    "S_w": [
+      80,
+      65,
+      75,
+      120,
+      120,
+      125,
+      90
+    ]
+  },
+  "sS_horizonte": {
+    "s_w": [
+      10,
+      15,
+      15,
+      20,
+      25,
+      30,
+      15
+    ],
+    "S_w": [
+      80,
+      65,
+      75,
+      120,
+      120,
+      125,
+      90
+    ],
+    "alpha": 0.975
+  },
+  "calibracion_semanal": [
+    {
+      "sweep": 0,
+      "mean_profit": 6200.7592
+    },
+    {
+      "sweep": 1,
+      "mean_profit": 6268.0196
+    },
+    {
+      "sweep": 2,
+      "mean_profit": 6271.9088
+    },
+    {
+      "sweep": 3,
+      "mean_profit": 6272.076800000001
+    },
+    {
+      "sweep": 4,
+      "mean_profit": 6272.076800000001
+    }
+  ],
+  "beneficio_calibracion": {
+    "sS_fija": 6200.7592,
+    "sS_semanal": 6272.076800000001,
+    "sS_horizonte": 6279.0424
+  },
+  "variant": "estacional",
+  "semillas": [
+    5000000,
+    5000499
+  ],
+  "segundos": 34.50569899997208,
+  "fecha": "2026-12-19T10:11:48"
+}

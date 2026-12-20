@@ -22,6 +22,9 @@ torch.set_num_threads(2)
 
 app = FastAPI(title="Reinforcement Lab API", version="1.0.0")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+from rl_lab.api.v2 import router as v2_router
+
+app.include_router(v2_router)
 
 LUNAR_RESULTS = LUNAR_DIR / "results"
 LUNAR_REPLAYS = LUNAR_DIR / "replays"
@@ -38,7 +41,7 @@ EXPORTS = {
     "inventario_resumen": INV_RESULTS / "summary_by_policy.csv",
     "inventario_episodios": INV_RESULTS / "eval_episodes.csv",
     "inventario_resumen_agregado": INV_RESULTS / "summary_pooled.csv",
-    "hiperparametros": ROOT / "docs" / "academic" / "HIPERPARAMETROS.csv",
+    "hiperparametros": ROOT / "experiments" / "HIPERPARAMETROS.csv",
 }
 
 

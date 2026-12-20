@@ -7,6 +7,7 @@ import { useApi } from '../hooks/useApi'
 import { DAY_NAMES, Indicators, PHASE_LABEL, RewardBreakdown } from '../inventory/DayPanels'
 import { useDayPlayer } from '../inventory/useDayPlayer'
 import { Warehouse } from '../inventory/Warehouse'
+import HistoricNotice from '../components/HistoricNotice'
 
 type Mode = 'individual' | 'comparacion' | 'analisis' | 'config'
 
@@ -627,6 +628,7 @@ export default function InventoryLab() {
           </span>
         )}
       </div>
+      <HistoricNotice detail="Los modelos PPO de esta vista son los 3 del ensayo original, entrenados con el entorno anterior sin horizonte restante, y se comparan con la regla (s,S) fija." />
       <div className="tabs" role="tablist">
         {MODES.map((m) => (
           <button key={m.id} role="tab" aria-selected={mode === m.id} className={mode === m.id ? 'on' : ''} onClick={() => setMode(m.id)}>
